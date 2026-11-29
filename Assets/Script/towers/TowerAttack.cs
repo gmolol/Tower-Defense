@@ -1,0 +1,206 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+public enum TargetMode { First, Last, Strongest, Weakest }
+public enum AttackShape { Single, Line, Cone, AoE }
+[System.Flags] public enum TargetLayer { Ground = 1, Air = 2 }   // Flags = pick one or both in the Inspector
+
+// One upgrade level. The first entry in the list is the tower's starting level.
+[System.Serializable]
+public class TowerLevel
+{
+    public string name = "Level";
+    public int cost = 0;                  // coins to buy this level (ignored for the first level)
+    public AttackShape shape = AttackShape.Single;
+    public float damageMultiplier = 1f;   // x base damage
+    public float speedMultiplier = 1f;    // x attack speed (2 = attacks twice as often)
+    public float rangeBonus = 0f;         // + base range
+}
+
+// Goes on every tower prefab next to Bao's UnitStat.
+// Picks targets, attacks in the current level's shape, and handles upgrades.
+public class TowerAttack : MonoBehaviour
+{
+    [Header("Targeting")]
+    public TargetMode mode = TargetMode.First;
+    public TargetLayer canTarget = TargetLayer.Ground;
+
+    [Header("Upgrade path (first entry = starting level)")]
+    public List<TowerLevel> levels = new List<TowerLevel>
+    {
+        new TowerLevel { name = "Single" },
+        new TowerLevel { name = "Line", cost = 75,  shape = AttackShape.Line },
+        new TowerLevel { name = "Cone", cost = 150, shape = AttackShape.Cone, speedMultiplier = 1.25f },
+        new TowerLevel { name = "AoE",  cost = 300, shape = AttackShape.AoE,  speedMultiplier = 1.25f, rangeBonus = 1f },
+    };
+    public int level = 0;
+
+    [Header("Shape sizes")]
+    public float lineWidth = 1f;          // how wide the Line hits
+    public float coneAngle = 60f;         // full angle of the Cone
+    public float aoeRadius = 2f;          // blast radius of AoE
+
+    [Header("Visuals")]
+    public Projectile projectilePrefab;   // used by Single and AoE
+    public GameObject muzzleFlashPrefab;  // every shot
+    public LineRenderer beamPrefab;       // Line
+    public GameObject coneEffectPrefab;   // Cone
+    public float firePointHeight = 0.5f;
+    public bool faceTarget = true;
+
+    UnitStat stat;
+    float baseDamage, baseRange, baseSpa;
+    float cooldown;
+
+    public TowerLevel Current => levels[level];
+    public TowerLevel Next => level + 1 < levels.Count ? levels[level + 1] : null;
+    public string NextUpgradeLabel => Next == null ? "MAX" : $"{Next.name} ({Next.cost})";
+
+    // Only placed towers act: not the phantom being placed, not the preview copy in the stat window
+    bool IsLive => CompareTag("Towers") && transform.parent == null;
+
+    void Awake() => stat = GetComponent<UnitStat>();
+
+    void Start()
+    {
+        // Bao's InputManager fills UnitStat right after placing, so the base stats are ready here
+        baseDamage = stat.damage;
+        baseRange = stat.range;
+        baseSpa = stat.spa;
+        if (IsLive) ApplyLevel();
+    }
+
+    void Update()
+    {
+        if (!IsLive) return;
+
+        cooldown -= Time.deltaTime;
+        if (cooldown > 0f) return;
+
+        Enemy target = FindTarget();
+        if (target == null) return;
+
+        cooldown = stat.spa;
+        Attack(target);
+    }
+
+    // ===================================
+    //            TARGETING
+    // ===================================
+    public bool CanHit(Enemy e) => (canTarget & (e.isFlying ? TargetLayer.Air : TargetLayer.Ground)) != 0;
+
+    // Every enemy this tower may hit that is inside its range
+    List<Enemy> EnemiesInRange()
+    {
+        var list = new List<Enemy>();
+        foreach (Enemy e in FindObjectsByType<Enemy>())
+            if (CanHit(e) && Flat(e.transform.position - transform.position).magnitude <= stat.range)
+                list.Add(e);
+        return list;
+    }
+
+    Enemy FindTarget()
+    {
+        Enemy best = null;
+        float bestScore = 0f;
+
+        foreach (Enemy e in EnemiesInRange())
+        {
+            float score = mode switch
+            {
+                TargetMode.First     =>  e.distanceTravelled,   // closest to the base
+                TargetMode.Last      => -e.distanceTravelled,   // furthest from the base
+                TargetMode.Strongest =>  e.health,
+                _                    => -e.health,              // Weakest
+            };
+            if (best == null || score > bestScore) { best = e; bestScore = score; }
+        }
+        return best;
+    }
+
+    // Lets a stat-window button cycle First -> Last -> Strongest -> Weakest
+    public void CycleMode() => mode = (TargetMode)(((int)mode + 1) % 4);
+
+    // ===================================
+    //             ATTACKS
+    // ===================================
+    void Attack(Enemy target)
+    {
+        Vector3 origin = transform.position + Vector3.up * firePointHeight;
+        Vector3 dir = Flat(target.transform.position - transform.position).normalized;
+
+        if (faceTarget && dir != Vector3.zero) transform.rotation = Quaternion.LookRotation(dir);
+        if (muzzleFlashPrefab != null) Destroy(Instantiate(muzzleFlashPrefab, origin, Quaternion.identity), 0.08f);
+
+        switch (Current.shape)
+        {
+            case AttackShape.Single:
+                Instantiate(projectilePrefab, origin, Quaternion.identity).Launch(target, stat.damage, 0f, this);
+                break;
+
+            case AttackShape.AoE:
+                Instantiate(projectilePrefab, origin, Quaternion.identity).Launch(target, stat.damage, aoeRadius, this);
+                break;
+
+            case AttackShape.Line:
+                foreach (Enemy e in EnemiesInRange())
+                {
+                    Vector3 v = Flat(e.transform.position - transform.position);
+                    float along = Vector3.Dot(v, dir);            // how far down the line
+                    float side = (v - dir * along).magnitude;     // how far off the line
+                    if (along >= 0f && side <= lineWidth / 2f) e.takeDamage(stat.damage);
+                }
+                if (beamPrefab != null)
+                {
+                    LineRenderer beam = Instantiate(beamPrefab);
+                    beam.SetPosition(0, origin);
+                    beam.SetPosition(1, origin + dir * stat.range);
+                    Destroy(beam.gameObject, 0.1f);
+                }
+                break;
+
+            case AttackShape.Cone:
+                foreach (Enemy e in EnemiesInRange())
+                    if (Vector3.Angle(dir, Flat(e.transform.position - transform.position)) <= coneAngle / 2f)
+                        e.takeDamage(stat.damage);
+                if (coneEffectPrefab != null)
+                    Destroy(Instantiate(coneEffectPrefab, origin, Quaternion.LookRotation(dir)), 0.3f);
+                break;
+        }
+    }
+
+    // ===================================
+    //             UPGRADES
+    // ===================================
+    // Buys the next level. Returns false if maxed out or the player can't afford it.
+    public bool Upgrade()
+    {
+        if (Next == null) return false;
+        if (GameManager.Instance != null && !GameManager.Instance.TrySpendCoins(Next.cost)) return false;
+
+        level++;
+        ApplyLevel();
+        return true;
+    }
+
+    // Writes the level's stats into UnitStat, so Bao's stat window shows the upgraded numbers
+    void ApplyLevel()
+    {
+        level = Mathf.Clamp(level, 0, levels.Count - 1);
+        stat.damage = baseDamage * Current.damageMultiplier;
+        stat.range  = baseRange + Current.rangeBonus;
+        stat.spa    = baseSpa / Mathf.Max(Current.speedMultiplier, 0.01f);
+        ResizeRangeDisc();
+    }
+
+    // Bao's placement code adds a "range disc" child sized to the range; keep it matching
+    void ResizeRangeDisc()
+    {
+        Transform disc = transform.Find("range disc");
+        if (disc == null) return;
+        Vector3 s = transform.lossyScale;
+        disc.localScale = new Vector3(stat.range * 2f / s.x, disc.localScale.y, stat.range * 2f / s.z);
+    }
+
+    static Vector3 Flat(Vector3 v) { v.y = 0f; return v; }
+}

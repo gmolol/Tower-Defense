@@ -400,7 +400,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0878506511268456ca4a1ffdecfef22d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MainMenu
-  gameScene: Bao_Scene
+  gameScene: MainScene
 --- !u!114 &350860204
 MonoBehaviour:
   m_ObjectHideFlags: 0

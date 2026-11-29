@@ -9,8 +9,14 @@ EditorBuildSettings:
     path: Assets/Scenes/MainMenu.unity
     guid: d1ebab3ed91e243adb6c8844f3bfc48d
   - enabled: 1
+    path: Assets/Scenes/MainScene.unity
+    guid: 246f9b167b56f4cb2a3baa638a361028
+  - enabled: 1
     path: Assets/Scenes/Bao_Scene.unity
     guid: df457af7cdd4b344f9c3dec6a2372ceb
+  - enabled: 1
+    path: Assets/Scenes/Gmo_Scene.unity
+    guid: 8cbb1c91043659342ad5b9b40b3bb903
   - enabled: 1
     path: Assets/Scenes/SampleScene.unity
     guid: 99c9720ab356a0642a771bea13969a05

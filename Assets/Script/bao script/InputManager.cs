@@ -3,11 +3,9 @@ using System.Collections.Generic;
 using System.Text;
 using TMPro;
 using Unity.VisualScripting;
-using UnityEditor;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
-using static UnityEngine.UI.CanvasScaler;
 public class InputManager : MonoBehaviour
 {
     [Header("Movement(Cam)")]
@@ -62,6 +60,8 @@ public class InputManager : MonoBehaviour
     GameObject phantom;
     GameObject lastSelected;
     GameObject currRange;
+
+    public GameObject SelectedTower =>  lastSelected;       // players choice on what upgrade/target buttons they clicked
 
 
     public LayerMask hitMask;
@@ -163,6 +163,7 @@ public class InputManager : MonoBehaviour
 
     bool isUnit() 
     {
+        if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject()) return true;
         Ray ray = cam.ScreenPointToRay(Mouse.current.position.ReadValue());
         RaycastHit hit;
 
@@ -205,12 +206,6 @@ public class InputManager : MonoBehaviour
                 lastSelected = hit.collider.gameObject;
                 return true;
             }
-
-
-            if (EventSystem.current.IsPointerOverGameObject()) 
-            {
-                return true;
-            }
         }
 
 
@@ -251,8 +246,11 @@ public class InputManager : MonoBehaviour
     // ===================================
     //      Unit placement helper
     // ===================================
+    // Places the selected unit where the player clicked, if it's on the play area and they can afford it
     void rayCastandPlace(int index)
     {
+        // don't place a tower when clicking on UI (settings panel, stat window, etc.)
+        if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject()) return;
 
         Ray ray = cam.ScreenPointToRay(Mouse.current.position.ReadValue());
         RaycastHit hit;
@@ -263,6 +261,9 @@ public class InputManager : MonoBehaviour
 
             if (hit.collider.gameObject.CompareTag("PlayableArea"))
             {
+                // pay for the unit; if there's a GameManager and they can't afford it, keep the phantom and stop
+                if (GameManager.Instance != null && !GameManager.Instance.TrySpendCoins(unitList[index].cost)) return;
+
                 Vector3 hitPos = hit.point;
                 Vector3 yOffset = new Vector3(0f, phantom.GetComponent<MeshRenderer>().bounds.size.y / 2, 0f);
                 GameObject tower = Instantiate(unitList[index].unitModel, hitPos + yOffset, Quaternion.identity);
@@ -276,7 +277,6 @@ public class InputManager : MonoBehaviour
             }
         }
     }
-
     void createRange(Transform currUnit, float range, Vector3 yOff) 
     {
         GameObject rangeObj = GameObject.CreatePrimitive(PrimitiveType.Sphere);
