@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 2219424503294545489}
   - component: {fileID: 8501086354494028045}
   - component: {fileID: 6154754027135238423}
+  - component: {fileID: -1621925121588082385}
   m_Layer: 0
   m_Name: Pterodactyl
   m_TagString: Untagged
@@ -132,3 +133,16 @@ MonoBehaviour:
   reward: 0
   isFlying: 0
   distanceTravelled: 0
+--- !u!114 &-1621925121588082385
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1242137235249115983}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f82b6af37ac009419a5fe2b25a18c14, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FaceMovement
+  turnSpeed: 7

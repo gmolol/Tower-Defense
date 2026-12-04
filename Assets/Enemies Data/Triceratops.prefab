@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 8132531377115764711}
   - component: {fileID: 7985802512648405732}
   - component: {fileID: 607205690399203230}
+  - component: {fileID: 624054394751478081}
   m_Layer: 0
   m_Name: Triceratops
   m_TagString: Untagged
@@ -130,3 +131,18 @@ MonoBehaviour:
   speed: 0
   damageToBase: 0
   reward: 0
+  isFlying: 0
+  distanceTravelled: 0
+--- !u!114 &624054394751478081
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2378033250227250486}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f82b6af37ac009419a5fe2b25a18c14, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FaceMovement
+  turnSpeed: 5
