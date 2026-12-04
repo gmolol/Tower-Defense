@@ -1,0 +1,121 @@
+using UnityEngine;
+using TMPro;
+
+// Runs one game: in-game coins, base health, stats for the summary screen, and shard rewards
+public class GameManager : MonoBehaviour
+{
+    public static GameManager Instance;   // lets any script reach this, e.g. GameManager.Instance.AddCoins(5)
+
+    [Header("Coins (in-game, reset every run)")]
+    public int startingCoins = 100;       // coins at the start of a run
+    public int coinsPerWave = 25;         // bonus for clearing a wave
+    public TMP_Text coinText;             // HUD text
+
+    [Header("Base")]
+    public int maxBaseHealth = 20;
+    public TMP_Text baseHealthText;       // HUD text
+
+    [Header("Shards (permanent, saved in Wallet)")]
+    public int shardsPerWave = 5;         // shards earned per wave cleared
+
+    [Header("End of run")]
+    public SummaryScreen summaryScreen;   // results panel shown at game over
+
+    [Header("Win condition")]
+    public int wavesToWin = 0;          // 0 = endless (only defeat ends the run)
+    public int victoryBonusShards = 20; // extra shards for winning
+
+    // Read-only from other scripts; only GameManager changes these
+    public int coins { get; private set; }
+    public int baseHealth { get; private set; }
+    public int wavesCleared { get; private set; }
+    public int enemiesKilled { get; private set; }
+    public int coinsEarned { get; private set; }
+
+    bool runEnded;   // stops the run ending twice
+
+    void Awake() => Instance = this;
+    void OnDestroy() { if (Instance == this) Instance = null; }   // clear it when leaving the scene
+
+    void Start()
+    {
+        baseHealth = maxBaseHealth;
+        startingCoin();
+        UpdateHUD();
+    }
+
+    // ===================================
+    //              COINS
+    // ===================================
+    // GIVE A PLAYER STARTING COIN SO THEY CAN GET ONE OR TWO UNIT
+    public void startingCoin() => coins = startingCoins;
+
+    // EACH WAVE GIVE A PLAYER COINS REWARDS (called by WaveSpawner when a wave is cleared)
+    public void coinPerWave(int wave)
+    {
+        wavesCleared = wave;
+        AddCoins(coinsPerWave);
+        if (wavesToWin > 0 && wave >= wavesToWin) endRun(true);   // survived every wave: victory
+    }
+
+    // EACH ENEMY GIVE A SMALL AMOUNT OF COIN WHEN KILLED (called by Enemy.die)
+    public void enemyCoinDrop(int amount)
+    {
+        enemiesKilled++;
+        AddCoins(amount);
+    }
+
+    public void AddCoins(int amount)
+    {
+        coins += amount;
+        coinsEarned += amount;
+        UpdateHUD();
+    }
+
+    // Spends coins if the player has enough. Returns false if they can't afford it.
+    public bool TrySpendCoins(int amount)
+    {
+        if (coins < amount) return false;
+        coins -= amount;
+        UpdateHUD();
+        return true;
+    }
+
+    // Pays out shards into Wallet, freezes the game, and shows the summary screen
+    public void endRun(bool won = false)
+    {
+        if (runEnded) return;
+        runEnded = true;
+
+        int shards = rewardCalc() + (won ? victoryBonusShards : 0);
+        Wallet.Add(shards);
+
+        Time.timeScale = 0f;
+        if (summaryScreen != null) summaryScreen.Show(won, wavesCleared, enemiesKilled, coinsEarned, shards);
+    }
+
+    // ===================================
+    //              BASE
+    // ===================================
+    // Called by Enemy.reachEnd. The run ends when health reaches 0.
+    public void damageBase(int amount)
+    {
+        if (runEnded) return;
+        baseHealth = Mathf.Max(baseHealth - amount, 0);
+        UpdateHUD();
+        if (baseHealth == 0) endRun();
+    }
+
+    // ===================================
+    //              REWARDS
+    // ===================================
+    // CALCULATIONS OF SHARD REWARDS FOR PERMANENT UPGRADES BASED ON WAVES
+    public int rewardCalc() => wavesCleared * shardsPerWave;
+
+
+    void UpdateHUD()
+    {
+        if (coinText != null) coinText.text = "COINS: " + coins;
+        if (baseHealthText != null) baseHealthText.text = "BASE: " + baseHealth + "/" + maxBaseHealth;
+    }
+}

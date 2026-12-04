@@ -3,11 +3,9 @@ using System.Collections.Generic;
 using System.Text;
 using TMPro;
 using Unity.VisualScripting;
-using UnityEditor;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
-using static UnityEngine.UI.CanvasScaler;
 public class InputManager : MonoBehaviour
 {
     [Header("Movement(Cam)")]
@@ -44,8 +42,8 @@ public class InputManager : MonoBehaviour
     GameObject unitDisplay;
     GameObject nameDisplay;
     GameObject typeDisplay;
-
-
+    public GameObject previewArea;
+    GameObject prevUnit;
 
     [Header("Unit")]
     // keyboard stuff
@@ -62,6 +60,8 @@ public class InputManager : MonoBehaviour
     GameObject phantom;
     GameObject lastSelected;
     GameObject currRange;
+
+    public GameObject SelectedTower =>  lastSelected;       // players choice on what upgrade/target buttons they clicked
 
 
     public LayerMask hitMask;
@@ -163,6 +163,7 @@ public class InputManager : MonoBehaviour
 
     bool isUnit() 
     {
+        if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject()) return true;
         Ray ray = cam.ScreenPointToRay(Mouse.current.position.ReadValue());
         RaycastHit hit;
 
@@ -171,42 +172,57 @@ public class InputManager : MonoBehaviour
             
             if (hit.collider.gameObject.CompareTag("Towers"))
             {
+                GameObject currentSelected = hit.collider.gameObject;
+
+                //if (currentSelected = lastSelected) return true;
                 display.SetActive(true);
 
+
+                clearSelect();
                 var script = hit.collider.gameObject.GetComponent<UnitStat>();
                 var (unitName, dmg, spa, rng, plc, type) = script.getStat();
+
+                GameObject unim;
+                unim = Instantiate(hit.collider.gameObject, previewArea.transform.position,Quaternion.identity);
+                unim.layer = 7;
+                unim.transform.parent = previewArea.transform;
+                prevUnit = unim;
 
                 nameDisplay.GetComponent<TMP_Text>().text = unitName;
                 statDisplay.transform.GetChild(0).GetComponent<TMP_Text>().text = $"DMG: {dmg}";
                 statDisplay.transform.GetChild(1).GetComponent<TMP_Text>().text = $"SPA: {spa}";
                 statDisplay.transform.GetChild(2).GetComponent<TMP_Text>().text = $"RNG: {rng}";
                 statDisplay.transform.GetChild(3).transform.GetChild(0).GetComponent<TMP_Text>().text = type;
-                GameObject currentSelected = hit.collider.gameObject;
+                
                 currRange = hit.collider.gameObject.transform.GetChild(0).gameObject;
 
                 if (lastSelected && lastSelected != currentSelected) 
                 {
                     lastSelected.transform.GetChild(0).gameObject.SetActive(false);
+                    Destroy(previewArea.transform.GetChild(0).gameObject);
                 }
 
                 currRange.SetActive(true);
                 lastSelected = hit.collider.gameObject;
                 return true;
             }
-
-            if (EventSystem.current.IsPointerOverGameObject()) 
-            {
-                
-                return true;
-            }
         }
 
-        if (currRange) { currRange.SetActive(false); }
-        
+
+
+        clearSelect();
         display.SetActive(false);
         return false;
     }
-
+    void clearSelect() 
+    {
+        if (currRange) { currRange.SetActive(false); }
+        if (prevUnit) { Destroy(prevUnit); }
+        currRange = null;
+        prevUnit = null;
+        lastSelected = null;
+        
+    }
 
 
     // ===================================
@@ -230,8 +246,11 @@ public class InputManager : MonoBehaviour
     // ===================================
     //      Unit placement helper
     // ===================================
+    // Places the selected unit where the player clicked, if it's on the play area and they can afford it
     void rayCastandPlace(int index)
     {
+        // don't place a tower when clicking on UI (settings panel, stat window, etc.)
+        if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject()) return;
 
         Ray ray = cam.ScreenPointToRay(Mouse.current.position.ReadValue());
         RaycastHit hit;
@@ -242,6 +261,9 @@ public class InputManager : MonoBehaviour
 
             if (hit.collider.gameObject.CompareTag("PlayableArea"))
             {
+                // pay for the unit; if there's a GameManager and they can't afford it, keep the phantom and stop
+                if (GameManager.Instance != null && !GameManager.Instance.TrySpendCoins(unitList[index].cost)) return;
+
                 Vector3 hitPos = hit.point;
                 Vector3 yOffset = new Vector3(0f, phantom.GetComponent<MeshRenderer>().bounds.size.y / 2, 0f);
                 GameObject tower = Instantiate(unitList[index].unitModel, hitPos + yOffset, Quaternion.identity);
@@ -255,7 +277,6 @@ public class InputManager : MonoBehaviour
             }
         }
     }
-
     void createRange(Transform currUnit, float range, Vector3 yOff) 
     {
         GameObject rangeObj = GameObject.CreatePrimitive(PrimitiveType.Sphere);

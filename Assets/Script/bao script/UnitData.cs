@@ -1,5 +1,6 @@
 using UnityEngine;
 
+// Template for one tower/unit. Create one: right-click > Create > Scriptable Objects > UnitData
 [CreateAssetMenu(fileName = "UnitData", menuName = "Scriptable Objects/UnitData")]
 public class UnitData : ScriptableObject
 {
@@ -27,6 +28,9 @@ public class UnitData : ScriptableObject
     public float range;
     public float spa;
     public int placement;
+
+    [Header("Cost")]                // added
+    public int cost = 50;           // added: coins needed to place this unit
     
     //public string unitType;
 

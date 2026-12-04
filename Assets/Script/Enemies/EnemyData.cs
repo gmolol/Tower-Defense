@@ -27,6 +27,7 @@ public class EnemyData : ScriptableObject
     public float speed;
     public int damageToBase;
     public int reward;
+    public bool isFlying;            // air enemy: only towers with "Air" ticked can hit it
 
     [Header("Waves")]
     public int firstWave;

@@ -63,6 +63,7 @@ public class WaveSpawner : MonoBehaviour
             if (currentWave > 0)
             {
                 Debug.Log($"Wave {currentWave} cleared!");
+                GameManager.Instance?.coinPerWave(currentWave);   // added: wave reward coins (and victory check)
             }
             onBreak = true;
             timer = timeBetweenWaves;
