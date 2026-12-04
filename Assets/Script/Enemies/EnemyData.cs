@@ -30,4 +30,5 @@ public class EnemyData : ScriptableObject
 
     [Header("Waves")]
     public int firstWave;
+    public int spawnWeight = 1;
 }

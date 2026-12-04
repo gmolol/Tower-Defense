@@ -122,7 +122,12 @@ public class WaveSpawner : MonoBehaviour
         {
             if (ed.firstWave <= currentWave)
             {
-                allowed.Add(ed);
+                // add the card once per raffle ticket (spawnWeight)
+                // Raptor (3) + Triceratops (1) = [Raptor, Raptor, Raptor, Triceratops]
+                for (int i = 0; i < ed.spawnWeight; i++)
+                {
+                    allowed.Add(ed);
+                }
             }
         }
 
