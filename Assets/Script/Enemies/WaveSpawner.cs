@@ -187,5 +187,10 @@ public class WaveSpawner : MonoBehaviour
         Enemy e = enemy.GetComponent<Enemy>();
         e.initializeEnemy(ed, path, healthMultiplier);
         e.speed *= speedMultiplier;     // speed scaling (done here so Enemy.cs doesn't need change)
+        // give every wave enemy a health bar
+        if (enemy.GetComponent<EnemyHealthBar>() == null)
+        {
+            enemy.AddComponent<EnemyHealthBar>();
+        }
     }
 }
