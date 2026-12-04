@@ -20,3 +20,4 @@ MonoBehaviour:
   damageToBase: 1
   reward: 3
   firstWave: 1
+  spawnWeight: 3

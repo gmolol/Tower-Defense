@@ -32,8 +32,8 @@
 | Members | Goals |
 |------|--------|
 | Gerrycho | Automatic waves w/ difficulty scaling, Enemy types (armor, flying, shielded), Enemy debuff effects on towers, Enemy dropping coins, Base health/ model |
-| Bao | Tower attack (first, last, strong weakest), Tower cost, Projectile visuals, flash?, Summary screen |
-| Jalen | Card data, card draw. End of round, show 3 cards. Deck manager |
+| Jalen | Tower attack (first, last, strong weakest), Tower cost, Projectile visuals, flash?, Summary screen |
+| Bao | Card data, card draw. End of round, show 3 cards. Deck manager |
 
 ## Controls
 | Input | Action |

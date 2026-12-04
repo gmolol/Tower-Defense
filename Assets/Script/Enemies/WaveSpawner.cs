@@ -10,6 +10,8 @@ using System.Collections.Generic;
 // Math:
 // enemies = startEnemies + extraEnemiesPerWave * (wave - 1)
 // health multiplier = 1 + healthGrowth * (wave - 1)
+// speed multiplier = 1 + speedGrowth * (wave - 1), capped at maxSpeedMultiplier
+// boss: every "bossEvery" waves, 1 boss is added and spawned last
 // =====================================================
 
 public class WaveSpawner : MonoBehaviour
@@ -29,14 +31,23 @@ public class WaveSpawner : MonoBehaviour
     public int extraEnemiesPerWave = 1;     // enemies added each wave
     public float healthGrowth = 0.1f;       // +10% health each wave
 
+    public float speedGrowth = 0.01f;       // +1% speed each wave
+    public float maxSpeedMultiplier = 1.5f; // enemies capped at 1.5x speed
+
+    [Header("Boss Waves")]
+    public EnemyData bossData;              // boss card (do not put inside Enemy Types)
+    public int bossEvery = 10;
+
     [Header("Wave Info (just for checking)")]
     public int currentWave = 0;
     public int enemiesLeftToSpawn = 0;
     public int enemiesAlive = 0;
     public float healthMultiplier = 1f;
+    public float speedMultiplier = 1f;
 
     float timer = 0f;
     bool onBreak = false;
+    bool bossPending = false;               // true = this wave still has a boss to send
 
 
     void Update()
@@ -52,11 +63,21 @@ public class WaveSpawner : MonoBehaviour
         {
             if (timer <= 0f)
             {
-                spawnEnemy(pickEnemy());
+                // the boss is saved for the very last spawn of the wave
+                if (bossPending && enemiesLeftToSpawn == 1)
+                {
+                    spawnEnemy(bossData);
+                    bossPending = false;
+            }
+            else
+                {
+                    spawnEnemy(pickEnemy());
+                }
                 enemiesLeftToSpawn--;
                 timer = timeBetweenSpawns;
-            }
         }
+    }
+
         //  2. wave cleared: start the break
         else if (enemiesAlive == 0 && !onBreak)
         {
@@ -93,9 +114,18 @@ public class WaveSpawner : MonoBehaviour
 
         enemiesLeftToSpawn = getEnemyCount(currentWave);
         healthMultiplier = getHealthMultiplier(currentWave);
+        speedMultiplier = getSpeedMultiplier(currentWave);
         timer = 0f;     // first enemy spawns right away
 
-        Debug.Log($"Wave {currentWave} started: {enemiesLeftToSpawn} enemies, health x{healthMultiplier:F1}");
+        // boss wave: add 1 extra enemy (boss), spawns last
+        if (bossData != null && currentWave % bossEvery == 0)
+        {
+            bossPending = true;
+            enemiesLeftToSpawn++;
+            Debug.Log($"BOSS WAVE {currentWave}: {bossData.enemyName} incoming!");
+    
+        }
+        Debug.Log($"Wave {currentWave} started: {enemiesLeftToSpawn} enemies, health x{healthMultiplier:F1}, speed x{speedMultiplier:F2}");
     }
 
 
@@ -112,6 +142,12 @@ public class WaveSpawner : MonoBehaviour
         return 1f + healthGrowth * (wave - 1);
     }
 
+    // wave 1 = x1.0, wave 26 = x1.25, wave 51+ = x1.5 (capped)
+    float getSpeedMultiplier(int wave)
+    {
+        return Mathf.Min(1f + speedGrowth * (wave - 1), maxSpeedMultiplier);
+    }
+
 
 
     // Spawn Helper
@@ -123,7 +159,12 @@ public class WaveSpawner : MonoBehaviour
         {
             if (ed.firstWave <= currentWave)
             {
-                allowed.Add(ed);
+                // add the card once per raffle ticket (spawnWeight)
+                // Raptor (3) + Triceratops (1) = [Raptor, Raptor, Raptor, Triceratops]
+                for (int i = 0; i < ed.spawnWeight; i++)
+                {
+                    allowed.Add(ed);
+                }
             }
         }
 
@@ -143,6 +184,13 @@ public class WaveSpawner : MonoBehaviour
 
         List<Vector3> path = pathGenerator.GetWorldPath();
         GameObject enemy = Instantiate(ed.enemyModel, path[0], Quaternion.identity);
-        enemy.GetComponent<Enemy>().initializeEnemy(ed, path, healthMultiplier);
+        Enemy e = enemy.GetComponent<Enemy>();
+        e.initializeEnemy(ed, path, healthMultiplier);
+        e.speed *= speedMultiplier;     // speed scaling (done here so Enemy.cs doesn't need change)
+        // give every wave enemy a health bar
+        if (enemy.GetComponent<EnemyHealthBar>() == null)
+        {
+            enemy.AddComponent<EnemyHealthBar>();
+        }
     }
 }
