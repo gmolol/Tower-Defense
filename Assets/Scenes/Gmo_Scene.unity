@@ -687,6 +687,7 @@ MonoBehaviour:
   enemyTypes:
   - {fileID: 11400000, guid: d1bc54cff8c935049a900590e6237c36, type: 2}
   - {fileID: 11400000, guid: cb5338924528a4248b2ced28db0811d2, type: 2}
+  - {fileID: 11400000, guid: 0a038af92f09555438c695d53fe61c02, type: 2}
   timeBetweenWaves: 5
   timeBetweenSpawns: 1
   startEnemies: 5
