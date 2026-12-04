@@ -748,8 +748,9 @@ MonoBehaviour:
   pathGenerator: {fileID: 562229725}
   enemyTypes:
   - {fileID: 11400000, guid: d1bc54cff8c935049a900590e6237c36, type: 2}
-  timeBetweenWaves: 2
-  timeBetweenSpawns: 0.5
+  - {fileID: 11400000, guid: cb5338924528a4248b2ced28db0811d2, type: 2}
+  timeBetweenWaves: 5
+  timeBetweenSpawns: 1
   startEnemies: 5
   extraEnemiesPerWave: 1
   healthGrowth: 0.1
