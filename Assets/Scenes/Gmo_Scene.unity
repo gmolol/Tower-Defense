@@ -688,15 +688,21 @@ MonoBehaviour:
   - {fileID: 11400000, guid: d1bc54cff8c935049a900590e6237c36, type: 2}
   - {fileID: 11400000, guid: cb5338924528a4248b2ced28db0811d2, type: 2}
   - {fileID: 11400000, guid: 0a038af92f09555438c695d53fe61c02, type: 2}
+  - {fileID: 11400000, guid: 0eb78a236445b2f4086d6d9147040781, type: 2}
   timeBetweenWaves: 5
   timeBetweenSpawns: 1
   startEnemies: 5
   extraEnemiesPerWave: 1
   healthGrowth: 0.1
+  speedGrowth: 0.01
+  maxSpeedMultiplier: 1.5
+  bossData: {fileID: 11400000, guid: 0eb78a236445b2f4086d6d9147040781, type: 2}
+  bossEvery: 10
   currentWave: 0
   enemiesLeftToSpawn: 0
   enemiesAlive: 0
   healthMultiplier: 1
+  speedMultiplier: 1
 --- !u!1 &1240001145
 GameObject:
   m_ObjectHideFlags: 0
