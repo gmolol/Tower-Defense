@@ -130,6 +130,7 @@ public class TowerAttack : MonoBehaviour
         Vector3 dir = Flat(target.transform.position - transform.position).normalized;
 
         if (faceTarget && dir != Vector3.zero) transform.rotation = Quaternion.LookRotation(dir);
+        GetComponent<TowerModel>()?.PlayAttack();   // swing/shoot animation
         if (muzzleFlashPrefab != null) Destroy(Instantiate(muzzleFlashPrefab, origin, Quaternion.identity), 0.08f);
 
         switch (Current.shape)

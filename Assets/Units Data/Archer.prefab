@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 7067589416614215516}
   - component: {fileID: 8303789516973542315}
   - component: {fileID: -9193913563433719415}
+  - component: {fileID: 6268471801571484900}
   m_Layer: 0
   m_Name: Archer
   m_TagString: Phantom
@@ -130,4 +131,53 @@ MonoBehaviour:
   range: 0
   spa: 0
   placement: 0
-  display: {fileID: 0}
+  type: 
+--- !u!114 &6268471801571484900
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4646630068321590351}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 820b77dbed93f4a20beae8b47a5d0f80, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TowerAttack
+  mode: 0
+  canTarget: 1
+  levels:
+  - name: Single
+    cost: 0
+    shape: 0
+    damageMultiplier: 1
+    speedMultiplier: 1
+    rangeBonus: 0
+  - name: Line
+    cost: 75
+    shape: 1
+    damageMultiplier: 1
+    speedMultiplier: 1
+    rangeBonus: 0
+  - name: Cone
+    cost: 150
+    shape: 2
+    damageMultiplier: 1
+    speedMultiplier: 1.25
+    rangeBonus: 0
+  - name: AoE
+    cost: 300
+    shape: 3
+    damageMultiplier: 1
+    speedMultiplier: 1.25
+    rangeBonus: 1
+  level: 0
+  lineWidth: 1
+  coneAngle: 60
+  aoeRadius: 2
+  projectilePrefab: {fileID: 0}
+  muzzleFlashPrefab: {fileID: 0}
+  beamPrefab: {fileID: 0}
+  coneEffectPrefab: {fileID: 0}
+  firePointHeight: 0.5
+  faceTarget: 1
