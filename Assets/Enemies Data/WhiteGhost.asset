@@ -10,14 +10,15 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 0219c0fcf99eeac43b88d44268d7deac, type: 3}
-  m_Name: Raptor
+  m_Name: WhiteGhost
   m_EditorClassIdentifier: Assembly-CSharp::EnemyData
-  type: 1
-  enemyName: Raptor
+  type: 0
+  enemyName: White Ghost
   enemyModel: {fileID: 6723811334230972809, guid: 2b35e2cd808e1bf4aa4a4848c150167c, type: 3}
-  health: 6
-  speed: 3.5
+  health: 10
+  speed: 2.5
   damageToBase: 1
   reward: 3
+  isFlying: 0
   firstWave: 1
   spawnWeight: 3

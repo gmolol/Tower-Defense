@@ -13,7 +13,7 @@ GameObject:
   - component: {fileID: 116663708084976035}
   - component: {fileID: -1035425255432361445}
   m_Layer: 0
-  m_Name: Raptor
+  m_Name: WhiteGhost
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
