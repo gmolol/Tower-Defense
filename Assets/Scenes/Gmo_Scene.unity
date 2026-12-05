@@ -1900,7 +1900,7 @@ MonoBehaviour:
     m_Flags: 0
     m_Priority: 0
   move: {x: 0, y: 0, z: 0}
-  pathGenerator: {fileID: 0}
+  pathGenerator: {fileID: 562229725}
   cam: {fileID: 1802944715}
   pitch: 0
   yaw: 0
