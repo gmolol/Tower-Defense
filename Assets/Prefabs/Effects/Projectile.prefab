@@ -11,7 +11,6 @@ GameObject:
   - component: {fileID: 4660487710325077220}
   - component: {fileID: 8099831385947449931}
   - component: {fileID: 4104163253918527890}
-  - component: {fileID: 2400611911882079939}
   - component: {fileID: 356846621827841521}
   - component: {fileID: 131352769823601978}
   m_Layer: 0
@@ -94,20 +93,6 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!114 &2400611911882079939
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5160076021032323910}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 5d7d0e39829a34199bb39960ac85f816, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Projectile
-  speed: 15
-  hitFlashPrefab: {fileID: 0}
 --- !u!114 &356846621827841521
 MonoBehaviour:
   m_ObjectHideFlags: 0

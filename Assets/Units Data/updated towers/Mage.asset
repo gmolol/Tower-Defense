@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2b008c4b47af7e246b1ed798539448ec, type: 3}
+  m_Name: Mage
+  m_EditorClassIdentifier: Assembly-CSharp::UnitData
+  type: 0
+  unitName: Mage
+  unitModel: {fileID: 2378075860399809419, guid: 4e39aff2a76264119a5be75fd1b45945, type: 3}
+  damage: 10
+  range: 5
+  spa: 1
+  placement: 0
+  cost: 200
