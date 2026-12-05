@@ -539,6 +539,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PathGenerator
   map: {fileID: 814786500}
+  edgeInset: 3.5
   guideParent: {fileID: 244854057}
   forwardWeight: 3
   minLength: 20
@@ -1173,6 +1174,7 @@ MonoBehaviour:
   enemyTypes:
   - {fileID: 11400000, guid: d1bc54cff8c935049a900590e6237c36, type: 2}
   - {fileID: 11400000, guid: cb5338924528a4248b2ced28db0811d2, type: 2}
+  - {fileID: 11400000, guid: 0a038af92f09555438c695d53fe61c02, type: 2}
   timeBetweenWaves: 3
   timeBetweenSpawns: 0.5
   startEnemies: 5
@@ -1864,8 +1866,8 @@ Camera:
   m_GameObject: {fileID: 1802944713}
   m_Enabled: 1
   serializedVersion: 2
-  m_ClearFlags: 1
-  m_BackGroundColor: {r: 0.19215687, g: 0.3019608, b: 0.4745098, a: 0}
+  m_ClearFlags: 2
+  m_BackGroundColor: {r: 0.16862746, g: 0.16862746, b: 0.16862746, a: 0}
   m_projectionMatrixMode: 1
   m_GateFitMode: 2
   m_FOVAxisMode: 0
@@ -2497,6 +2499,7 @@ MonoBehaviour:
   yaw: 0
   targetYaw: 0
   yawVel: 0
+  mapMargin: 2
   handManager: {fileID: 0}
   deckManager: {fileID: 0}
   unitObject: {fileID: 11400000, guid: e7045c7bbac9b0248a77b0a67a56077f, type: 2}
