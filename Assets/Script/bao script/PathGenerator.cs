@@ -11,6 +11,7 @@ public class PathGenerator : MonoBehaviour
 {
     [Header("Map")]
     public GameObject map;
+    public float edgeInset = 1f;     // keeps path tiles off the map's edge (half a grid cell) - added by Gmo
     MeshRenderer mr;
     float map_length;
     float map_width;
@@ -75,12 +76,13 @@ public class PathGenerator : MonoBehaviour
     void makeGrid() 
     {
         // top left/ starting location
+        // (moved in by edgeInset so the path stays fully on the map - added by Gmo)
 
-        float start_x = map.transform.position.x - map_length / 2;
-        float start_z = map.transform.position.z + map_width / 2 ;
+        float start_x = map.transform.position.x - map_length / 2 + edgeInset;
+        float start_z = map.transform.position.z + map_width / 2 - edgeInset;
 
-        float end_x = map.transform.position.x + map_length / 2;
-        float end_z = map.transform.position.z - map_width / 2;
+        float end_x = map.transform.position.x + map_length / 2 - edgeInset;
+        float end_z = map.transform.position.z - map_width / 2 + edgeInset;
         
 
 
@@ -91,7 +93,7 @@ public class PathGenerator : MonoBehaviour
 
         int c = 0;
         int r = 0;
-        while (start_pos.z > end_z) 
+        while (start_pos.z >= end_z) 
         {
             c = 0;
             start_pos = start_pos_z;
@@ -132,17 +134,18 @@ public class PathGenerator : MonoBehaviour
        ================================ */
     private void initializeMatrix()
     {
-        float start_x = map.transform.position.x - map_length / 2;
-        float start_z = map.transform.position.z + map_width / 2;
+        // same inset as makeGrid (added by Gmo)
+        float start_x = map.transform.position.x - map_length / 2 + edgeInset;
+        float start_z = map.transform.position.z + map_width / 2 - edgeInset;
 
-        float end_x = map.transform.position.x + map_length / 2;
-        float end_z = map.transform.position.z - map_width / 2;
+        float end_x = map.transform.position.x + map_length / 2 - edgeInset;
+        float end_z = map.transform.position.z - map_width / 2 + edgeInset;
 
         Vector3 start_pos = new Vector3(start_x, map.transform.position.y + 0.5f, start_z);
         Vector3 start_pos_z = new Vector3(start_x, map.transform.position.y + 0.5f, start_z);
 
 
-        while (start_pos.z > end_z)
+        while (start_pos.z >= end_z)
         {
             start_pos = start_pos_z;
             int c = 0;
