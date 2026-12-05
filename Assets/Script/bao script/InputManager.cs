@@ -26,6 +26,7 @@ public class InputManager : MonoBehaviour
     Vector3 tarPos;
     public float pitch, yaw, targetYaw, yawVel;
     bool centeredOnPath = false;    // camera jumps to the path once at the start (added by Gmo)
+    public float mapMargin = 2f;    // extra space shown around the map edges (added by Gmo)
 
     [Header("Hand Manager")]
     public HandManager handManager;
@@ -112,7 +113,7 @@ public class InputManager : MonoBehaviour
         }
         //print(scroll);
 
-        zoom = Mathf.Clamp(zoom, 4f, 17.4f);
+        zoom = Mathf.Clamp(zoom, 4f, getMaxZoom());     // can't zoom out past the map (added by Gmo)
         cam.orthographicSize = Mathf.SmoothDamp(cam.orthographicSize, zoom, ref velocity, 0.25f);
         //move = inp.ReadValue<Vector3>().normalized;
 
@@ -132,20 +133,32 @@ public class InputManager : MonoBehaviour
 
         tarPos += move.normalized * speed;
 
-        // clamp the point the camera is looking at,
-        // so a tilted camera can still see the whole map (added by Gmo)
-        float lookAhead = tarPos.y / Mathf.Tan(pitch * Mathf.Deg2Rad);
+        // ===================================
+        //  KEEP THE VIEW ON THE MAP (added by Gmo)
+        // ===================================
+        // the camera is tilted, so it looks at a spot IN FRONT of itself ("focus").
+        // we move/clamp that focus point, then put the camera back behind it.
+        float lookAhead = getLookAhead();
         Vector3 forward = Quaternion.Euler(0f, yaw, 0f) * Vector3.forward;
         Vector3 focus = tarPos + forward * lookAhead;
-        focus.x = Mathf.Clamp(focus.x, -24f, 24f);
-        focus.z = Mathf.Clamp(focus.z, -24f, 24f);
-        tarPos = focus - forward * lookAhead;
 
-        // center the camera on the path once, as soon as the path exists (added by Gmo)
+        // first frame the path exists: aim at the middle of the path
+        bool snap = false;
         if (!centeredOnPath && pathGenerator != null && pathGenerator.path.Count > 1)
         {
-            centerOnPath(lookAhead, forward);
+            focus = getPathCenter();
+            centeredOnPath = true;
+            snap = true;
+
+            // start fully zoomed out so the whole map (start AND end of the path) is visible
+            zoom = getMaxZoom();
+            cam.orthographicSize = zoom;
         }
+
+        focus = clampFocusToMap(focus);
+        tarPos = new Vector3(focus.x, tarPos.y, focus.z) - forward * lookAhead;
+
+        if (snap) cam.transform.position = tarPos;      // jump there at the start instead of gliding
 
         // ===================================
         //  PLACING UNIT
@@ -165,25 +178,87 @@ public class InputManager : MonoBehaviour
     }
 
     // ============================================
-    //      CENTER CAMERA ON PATH (added by Gmo)
+    //      CAMERA HELPERS (added by Gmo)
     // ============================================
-    // aims the camera at the middle of the generated path (runs once at the start)
-    void centerOnPath(float lookAhead, Vector3 forward)
+
+    // edges of the play area. falls back to Bao's original -24..24 box if there's no map
+    Bounds getMapBounds()
     {
-        // box around every point of the path
+        if (pathGenerator != null && pathGenerator.map != null)
+        {
+            Renderer r = pathGenerator.map.GetComponent<Renderer>();
+            if (r != null) return r.bounds;
+        }
+        return new Bounds(Vector3.zero, new Vector3(48f, 0f, 48f));
+    }
+
+    // how far in front of the camera (along the ground) the center of the screen is
+    // straight down (90) = 0, tilted 45 = as far ahead as the camera is high
+    float getLookAhead()
+    {
+        float height = tarPos.y - getMapBounds().max.y;
+        return height / Mathf.Tan(pitch * Mathf.Deg2Rad);
+    }
+
+    // how much ground the screen shows from its center to its edge
+    //   wide = left/right,  deep = toward/away from the camera
+    // tilting stretches the "deep" direction across the ground (divide by sin)
+    void getHalfView(float size, out float wide, out float deep)
+    {
+        wide = size * cam.aspect;
+        deep = size / Mathf.Sin(pitch * Mathf.Deg2Rad);
+    }
+
+    // keeps the WHOLE screen on the map (plus a small margin), not just its center
+    Vector3 clampFocusToMap(Vector3 focus)
+    {
+        if (!cam.orthographic) return focus;
+
+        Bounds map = getMapBounds();
+        map.Expand(new Vector3(mapMargin * 2f, 0f, mapMargin * 2f));   // allow a small border around the map
+        getHalfView(cam.orthographicSize, out float wide, out float deep);
+
+        // when rotated with Q/E, the screen rectangle turns on the map
+        float c = Mathf.Abs(Mathf.Cos(yaw * Mathf.Deg2Rad));
+        float s = Mathf.Abs(Mathf.Sin(yaw * Mathf.Deg2Rad));
+        float halfX = c * wide + s * deep;
+        float halfZ = s * wide + c * deep;
+
+        focus.x = clampInside(focus.x, map.min.x, map.max.x, halfX);
+        focus.z = clampInside(focus.z, map.min.z, map.max.z, halfZ);
+        return focus;
+    }
+
+    // clamp so [value - half, value + half] stays inside [min, max]
+    // if the view is bigger than the map, just stay in the middle
+    float clampInside(float value, float min, float max, float half)
+    {
+        if (max - min <= half * 2f) return (min + max) / 2f;
+        return Mathf.Clamp(value, min + half, max - half);
+    }
+
+    // zoom where the WHOLE map (plus margin) fits on screen, so nothing is cut off.
+    // both directions must fit, so use the bigger of the two
+    float getMaxZoom()
+    {
+        if (!cam.orthographic) return 17.4f;
+
+        Bounds map = getMapBounds();
+        float fitWide = (map.extents.x + mapMargin) / cam.aspect;
+        float fitDeep = (map.extents.z + mapMargin) * Mathf.Sin(pitch * Mathf.Deg2Rad);
+        return Mathf.Max(4f, fitWide, fitDeep);
+    }
+
+    // middle of the generated path (box around every path point)
+    Vector3 getPathCenter()
+    {
         List<Vector3> points = pathGenerator.GetWorldPath();
         Bounds box = new Bounds(points[0], Vector3.zero);
         foreach (Vector3 p in points)
         {
             box.Encapsulate(p);
         }
-
-        // look at the center of the box (camera sits lookAhead units behind it)
-        Vector3 center = box.center;
-        tarPos = new Vector3(center.x, tarPos.y, center.z) - forward * lookAhead;
-
-        cam.transform.position = tarPos;    // jump there instantly instead of gliding
-        centeredOnPath = true;
+        return box.center;
     }
 
     private void LateUpdate()
