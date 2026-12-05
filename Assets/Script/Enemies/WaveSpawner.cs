@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 using System.Collections.Generic;
+using TMPro;
 
 // =====================================================
 // WaveSpawner
@@ -37,6 +38,12 @@ public class WaveSpawner : MonoBehaviour
     [Header("Boss Waves")]
     public EnemyData bossData;              // boss card (do not put inside Enemy Types)
     public int bossEvery = 10;
+
+    [Header("Effects")]
+    public GameObject deathPopEffect;       // particle burst when an enemy is killed
+
+    [Header("UI")]
+    public TMP_Text waveText;               // HUD text: "Wave 5" / "BOSS WAVE 10!" / "Wave 6 in 3"
 
     [Header("Wave Info (just for checking)")]
     public int currentWave = 0;
@@ -94,6 +101,11 @@ public class WaveSpawner : MonoBehaviour
         {
             startWave();
         }
+        // show the countdown during the break
+        if (onBreak && waveText != null)
+        {
+            waveText.text = $"Wave {currentWave + 1} in {Mathf.CeilToInt(timer)}";
+        }
 
         // TEST: press K to deal 5 damage to every enemy (towers can't attack yet)
         if (Keyboard.current.kKey.wasPressedThisFrame)
@@ -126,8 +138,12 @@ public class WaveSpawner : MonoBehaviour
     
         }
         Debug.Log($"Wave {currentWave} started: {enemiesLeftToSpawn} enemies, health x{healthMultiplier:F1}, speed x{speedMultiplier:F2}");
+        // update the HUD
+        if (waveText != null)
+        {
+            waveText.text = bossPending ? $"BOSS WAVE {currentWave}!" : $"Wave {currentWave}";
+        }
     }
-
 
     // Difficulty Math
     // wave 1 = 5, wave 10 = 14, wave 50 = 54
@@ -192,5 +208,8 @@ public class WaveSpawner : MonoBehaviour
         {
             enemy.AddComponent<EnemyHealthBar>();
         }
+        // particle burst when enemy is killed
+        DeathPop dp = enemy.AddComponent<DeathPop>();
+        dp.popEffect = deathPopEffect;
     }
 }

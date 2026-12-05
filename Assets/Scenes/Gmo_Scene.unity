@@ -698,6 +698,8 @@ MonoBehaviour:
   maxSpeedMultiplier: 1.5
   bossData: {fileID: 11400000, guid: 0eb78a236445b2f4086d6d9147040781, type: 2}
   bossEvery: 10
+  deathPopEffect: {fileID: 4034487541610432155, guid: 149e7988a5b2a654b876f7fa19cf74b1, type: 3}
+  waveText: {fileID: 0}
   currentWave: 0
   enemiesLeftToSpawn: 0
   enemiesAlive: 0
