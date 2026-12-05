@@ -27,7 +27,7 @@ public class FaceMovement : MonoBehaviour
         direction.y = 0f;   // ignore up/down so it doesn't tip over
 
         // only turn if we actually moved (standing still has no direction)
-        if (direction.sqrMagnitude > 0.0001f)
+        if (direction.sqrMagnitude > 0.00000001f)
         {
             Quaternion targetRotation = Quaternion.LookRotation(direction);
 
