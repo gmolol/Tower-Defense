@@ -10,7 +10,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 0219c0fcf99eeac43b88d44268d7deac, type: 3}
-  m_Name: Triceratops
+  m_Name: OrangeGhost
   m_EditorClassIdentifier: Assembly-CSharp::EnemyData
   type: 2
   enemyName: Triceratops
