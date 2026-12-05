@@ -10,10 +10,10 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 0219c0fcf99eeac43b88d44268d7deac, type: 3}
-  m_Name: Pterodactyl
+  m_Name: FlyingGhost
   m_EditorClassIdentifier: Assembly-CSharp::EnemyData
   type: 1
-  enemyName: Pterodactyl
+  enemyName: Flying Ghost
   enemyModel: {fileID: 1242137235249115983, guid: bcb2b72f929d08d4dacbc07aa11e452b, type: 3}
   health: 5
   speed: 3
