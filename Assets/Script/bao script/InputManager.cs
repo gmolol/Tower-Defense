@@ -25,6 +25,7 @@ public class InputManager : MonoBehaviour
     private Vector3 v = Vector3.zero;
     Vector3 tarPos;
     public float pitch, yaw, targetYaw, yawVel;
+    bool centeredOnPath = false;    // camera jumps to the path once at the start (added by Gmo)
 
     [Header("Hand Manager")]
     public HandManager handManager;
@@ -130,8 +131,21 @@ public class InputManager : MonoBehaviour
 
 
         tarPos += move.normalized * speed;
-        tarPos.x = Mathf.Clamp(tarPos.x,-24f,24f);
-        tarPos.z = Mathf.Clamp(tarPos.z, -24f, 24f);
+
+        // clamp the point the camera is looking at,
+        // so a tilted camera can still see the whole map (added by Gmo)
+        float lookAhead = tarPos.y / Mathf.Tan(pitch * Mathf.Deg2Rad);
+        Vector3 forward = Quaternion.Euler(0f, yaw, 0f) * Vector3.forward;
+        Vector3 focus = tarPos + forward * lookAhead;
+        focus.x = Mathf.Clamp(focus.x, -24f, 24f);
+        focus.z = Mathf.Clamp(focus.z, -24f, 24f);
+        tarPos = focus - forward * lookAhead;
+
+        // center the camera on the path once, as soon as the path exists (added by Gmo)
+        if (!centeredOnPath && pathGenerator != null && pathGenerator.path.Count > 1)
+        {
+            centerOnPath(lookAhead, forward);
+        }
 
         // ===================================
         //  PLACING UNIT
@@ -148,6 +162,28 @@ public class InputManager : MonoBehaviour
             print(currentUnit);
             rayCastandPlace(currentUnit);
         }
+    }
+
+    // ============================================
+    //      CENTER CAMERA ON PATH (added by Gmo)
+    // ============================================
+    // aims the camera at the middle of the generated path (runs once at the start)
+    void centerOnPath(float lookAhead, Vector3 forward)
+    {
+        // box around every point of the path
+        List<Vector3> points = pathGenerator.GetWorldPath();
+        Bounds box = new Bounds(points[0], Vector3.zero);
+        foreach (Vector3 p in points)
+        {
+            box.Encapsulate(p);
+        }
+
+        // look at the center of the box (camera sits lookAhead units behind it)
+        Vector3 center = box.center;
+        tarPos = new Vector3(center.x, tarPos.y, center.z) - forward * lookAhead;
+
+        cam.transform.position = tarPos;    // jump there instantly instead of gliding
+        centeredOnPath = true;
     }
 
     private void LateUpdate()
