@@ -194,5 +194,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 93792a45e4f4a4a389f0039f91c09b4c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TowerModel
-  modelPrefab: {fileID: 2996337274279151589, guid: 4c1c1f88b57a447b7814915c9d54474d, type: 3}
+  modelPrefab: {fileID: 3069164904732932403, guid: 35eccffb1a67c4c18ac947c2cd95fde9, type: 3}
   modelScale: 1
