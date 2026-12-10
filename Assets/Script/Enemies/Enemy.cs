@@ -3,12 +3,12 @@ using System.Collections.Generic;
 using Unity.VisualScripting;
 using System.Linq.Expressions;
 
-// =====================================================
+// =========================================================
 // Enemy: goes on every enemy prefab
 // Copies stats from an EnemyData card, walks the path
 // from PathGenerator.GetWorldPath(), takes damage, and dies
 // Towers will call takeDamage() once they can attack
-// =====================================================
+// =========================================================
 
 public class Enemy : MonoBehaviour
 {
@@ -19,6 +19,11 @@ public class Enemy : MonoBehaviour
     public int damageToBase;
     public int reward;
     public bool isFlying;                // added: copied from EnemyData; only "Air" towers can hit flyers
+    public float armor;                  // flat damage blocked per hit
+    public float shield;                 // soaks damage before health
+    public float rageSpeedBonus;     // speeds up as health drops
+    float maxHealth;                     // remembered so we know the % of health left
+    public GameObject shieldVisual;      // bubble that pops when the shield breaks
 
     [Header("Path")]
     List<Vector3> waypoints;
@@ -35,6 +40,10 @@ public class Enemy : MonoBehaviour
         damageToBase = ed.damageToBase;
         reward = ed.reward;
         isFlying = ed.isFlying;                                  // added
+        armor = ed.armor;                                        
+        shield = ed.shield * healthMultiplier;                   // shield grows with waves too
+        rageSpeedBonus = ed.rageSpeedBonus;              
+        maxHealth = health;                                      // full health after wave scaling
 
         waypoints = new List<Vector3>(path);                     // added: own copy of the path
         if (isFlying)                                            // added: flyers move above the road
@@ -58,7 +67,9 @@ public class Enemy : MonoBehaviour
         // move towards the next point
         Vector3 target = waypoints[targetIndex];
         Vector3 before = transform.position;                                          // added
-        transform.position = Vector3.MoveTowards(transform.position, target, speed * Time.deltaTime);
+                // berserk: lower health = faster (0 bonus = normal enemies unaffected)
+        float rage = 1f + rageSpeedBonus * (1f - health / maxHealth);
+        transform.position = Vector3.MoveTowards(transform.position, target, speed * rage * Time.deltaTime);
         distanceTravelled += Vector3.Distance(before, transform.position);            // added
 
         // if reached aim for next one
@@ -71,7 +82,21 @@ public class Enemy : MonoBehaviour
     // towers call this when they hit
     public void takeDamage(float amount)
     {
-        if (dead) return;              // added: already dying, ignore extra hits
+        if (dead) return;              // already dying, ignore extra hits
+
+        // ===== armor: blocks a flat amount, but every hit does at least 1 ===== 
+        amount = Mathf.Max(amount - armor, 1f);
+
+        // ===== shield: soaks damage before health ===== 
+        if (shield > 0)
+        {
+            float blocked = Mathf.Min(shield, amount);   // can't block more than the shield has
+            shield -= blocked;
+            amount -= blocked;                           // whatever's left goes to health
+
+            if (shield <= 0 && shieldVisual != null) shieldVisual.SetActive(false);   // pop the bubble
+        }
+
         health -= amount;
         if (health <= 0)
         {

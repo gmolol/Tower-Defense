@@ -1,9 +1,9 @@
 using UnityEngine;
 
-// =====================================================
+// ==================================================================
 // EnemyData: stat card for one enemy type (Raptor, Triceratops, ...)
 // Create one: right-click > Create > Scriptable Objects > EnemyData
-// =====================================================
+// ==================================================================
 [CreateAssetMenu(fileName = "EnemyData", menuName = "Scriptable Objects/EnemyData")]
 public class EnemyData : ScriptableObject
 {
@@ -28,6 +28,11 @@ public class EnemyData : ScriptableObject
     public int damageToBase;
     public int reward;
     public bool isFlying;            // air enemy: only towers with "Air" ticked can hit it
+
+    [Header("Defense")]
+    public float armor;              // blocked from every hit (but every hit still does at least 1)
+    public float shield;             // extra HP that soaks damage before health
+    public float rageSpeedBonus;     // berserk: extra speed at 0 HP (1 = double speed when almost dead)
 
     [Header("Waves")]
     public int firstWave;

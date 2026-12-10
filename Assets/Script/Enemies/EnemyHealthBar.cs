@@ -29,6 +29,9 @@ public class EnemyHealthBar : MonoBehaviour
     Transform fill;         // colored part that shrinks
     Renderer fillRenderer;
     Camera cam;
+    // shield bar (only built if the enemy has a shield)
+    float maxShield;
+    Transform shieldFill;
 
 
     void Start()
@@ -48,6 +51,17 @@ public class EnemyHealthBar : MonoBehaviour
         makeQuad("Background", Color.black, 0f);
         fill = makeQuad("Fill", Color.green, -0.01f).transform;
         fillRenderer = fill.GetComponent<Renderer>();
+
+        // shield bar: thin blue strip on top of the health bar
+        maxShield = enemy.shield;
+        if (maxShield > 0)
+        {
+            Transform back = makeQuad("ShieldBackground", Color.black, 0f).transform;
+            back.localPosition = new Vector3(0f, height, 0f);
+            back.localScale = new Vector3(width, height * 0.6f, 1f);
+
+            shieldFill = makeQuad("ShieldFill", new Color(0.4f, 0.8f, 1f), -0.01f).transform;
+        }
     }
 
 
@@ -70,8 +84,18 @@ public class EnemyHealthBar : MonoBehaviour
         // green when healthy, red when almost dead
         fillRenderer.material.color = Color.Lerp(Color.red, Color.green, percent);
 
-        // hide at full health
-        bar.gameObject.SetActive(!(hideWhenFull && percent >= 1f));
+        // shield bar shrinks the same way as the health fill 
+        float shieldPercent = 0f;
+        if (shieldFill != null)
+        {
+            shieldPercent = Mathf.Clamp01(enemy.shield / maxShield);
+            shieldFill.localScale = new Vector3(width * shieldPercent, height * 0.6f, 1f);
+            shieldFill.localPosition = new Vector3(-width * (1f - shieldPercent) / 2f, height, -0.01f);
+        }
+
+        // hide only if BOTH health and shield are untouched
+        bool untouched = percent >= 1f && (shieldFill == null || shieldPercent >= 1f);
+        bar.gameObject.SetActive(!(hideWhenFull && untouched));
     }
 
 

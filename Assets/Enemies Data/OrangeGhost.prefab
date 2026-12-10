@@ -28,8 +28,8 @@ Transform:
   m_GameObject: {fileID: 2378033250227250486}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 11.7578, y: 0.4277, z: -1.72292}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 2.1, y: 2.1, z: 2.1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1666621749735250804}
@@ -74,6 +74,10 @@ MonoBehaviour:
   damageToBase: 0
   reward: 0
   isFlying: 0
+  armor: 0
+  shield: 0
+  rageSpeedBonus: 0
+  shieldVisual: {fileID: 0}
   distanceTravelled: 0
 --- !u!114 &624054394751478081
 MonoBehaviour:
