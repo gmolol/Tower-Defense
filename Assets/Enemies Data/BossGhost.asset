@@ -10,10 +10,10 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 0219c0fcf99eeac43b88d44268d7deac, type: 3}
-  m_Name: Trex
+  m_Name: BossGhost
   m_EditorClassIdentifier: Assembly-CSharp::EnemyData
   type: 3
-  enemyName: T-Rex
+  enemyName: Boss Ghost
   enemyModel: {fileID: 1870921128316196384, guid: 826c7c4f53dbcbd439e787db029e45fc, type: 3}
   health: 100
   speed: 1
