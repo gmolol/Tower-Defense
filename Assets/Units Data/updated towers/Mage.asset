@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Mage
   m_EditorClassIdentifier: Assembly-CSharp::UnitData
   type: 0
-  unitName: Mage
+  unitName: MAGE
   unitModel: {fileID: 2378075860399809419, guid: 4e39aff2a76264119a5be75fd1b45945, type: 3}
   damage: 10
   range: 5

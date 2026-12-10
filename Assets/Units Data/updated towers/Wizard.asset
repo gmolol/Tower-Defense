@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Wizard
   m_EditorClassIdentifier: Assembly-CSharp::UnitData
   type: 1
-  unitName: Wizard
+  unitName: WIZARD
   unitModel: {fileID: 2378075860399809419, guid: 7e8eb80a5f8e04510944dfdd43961595, type: 3}
   damage: 16
   range: 6

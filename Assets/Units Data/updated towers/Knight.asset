@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Knight
   m_EditorClassIdentifier: Assembly-CSharp::UnitData
   type: 0
-  unitName: Knight
+  unitName: KNIGHT
   unitModel: {fileID: 2378075860399809419, guid: 63e329f3f63a34fd6bc2b8c332e2b971, type: 3}
   damage: 18
   range: 3.5

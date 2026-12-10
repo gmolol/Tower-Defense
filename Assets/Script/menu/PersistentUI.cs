@@ -1,5 +1,7 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.EventSystems;
+using UnityEngine.SceneManagement;
 
 // Holds the Settings and Character Select panels; survives scene changes
 public class PersistentUI : MonoBehaviour
@@ -28,6 +30,21 @@ public class PersistentUI : MonoBehaviour
         DontDestroyOnLoad(gameObject);
         settingsPanel.SetActive(false);
         characterPanel.SetActive(false);
+    }
+
+    void OnEnable()  => SceneManager.sceneLoaded += OnSceneLoaded;
+    void OnDisable() => SceneManager.sceneLoaded -= OnSceneLoaded;
+
+    // Every scene comes with its own EventSystem; keep only ours so there's exactly one
+    void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+    {
+        if (Instance != this) return;
+        foreach (EventSystem es in FindObjectsByType<EventSystem>())
+        {
+            if (es.transform.IsChildOf(transform)) continue;
+            es.gameObject.SetActive(false);
+            Destroy(es.gameObject);
+        }
     }
 
     void Start()

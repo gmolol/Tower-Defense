@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Archer
   m_EditorClassIdentifier: Assembly-CSharp::UnitData
   type: 0
-  unitName: Archer
+  unitName: ARCHER
   unitModel: {fileID: 2378075860399809419, guid: 2b045e206a86645de8279e9f62519f57, type: 3}
   damage: 4
   range: 5

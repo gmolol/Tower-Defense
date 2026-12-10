@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.UI;
 using TMPro;
 
 // End-of-run results panel with Play Again / Main Menu buttons
@@ -9,17 +10,27 @@ public class SummaryScreen : MonoBehaviour
     public string gameScene = "MainScene"; // scene Play Again reloads
     public string menuScene = "MainMenu";  // scene Main Menu goes to
 
+    [Header("Win / lose look")]
+    public Image window;                   // the framed box behind the text
+    public Sprite winSprite;               // green frame
+    public Sprite loseSprite;              // red frame
+    public Color winTitleColor = new Color(0.55f, 1f, 0.55f);   // light green
+    public Color loseTitleColor = new Color(1f, 0.45f, 0.4f);   // light red
+
     // Called by GameManager.endRun() with this run's results
-        // Called by GameManager.endRun() with this run's results
     public void Show(bool won, int waves, int kills, int coinsEarned, int shards)
     {
         gameObject.SetActive(true);
+
+        if (window != null) window.sprite = won ? winSprite : loseSprite;
+        titleText.color = won ? winTitleColor : loseTitleColor;
         titleText.text = won ? "THE RIFT IS SEALED" : "THE KEEP HAS FALLEN";
+
         statsText.text =
-            $"Waves survived: {waves}\n" +
-            $"Enemies defeated: {kills}\n" +
-            $"Coins earned: {coinsEarned}\n" +
-            $"Shards earned: +{shards}  (total {Wallet.Coins})";
+            $"waves survived: {waves}\n" +
+            $"enemies defeated: {kills}\n" +
+            $"coins earned: {coinsEarned}\n" +
+            $"shards earned: +{shards}  (total {Wallet.Coins})";
     }
 
     // Play Again button: restarts the run with a fresh map

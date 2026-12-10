@@ -42,11 +42,18 @@ public class TowerAttack : MonoBehaviour
 
     [Header("Visuals")]
     public Projectile projectilePrefab;   // used by Single and AoE
-    public GameObject muzzleFlashPrefab;  // every shot
+    public GameObject muzzleFlashPrefab;  // flash 
+    public GameObject meleeEffectPrefab;  // slash/stab 
     public LineRenderer beamPrefab;       // Line
     public GameObject coneEffectPrefab;   // Cone
     public float firePointHeight = 0.5f;
     public bool faceTarget = true;
+
+    [Header("Selling")]
+    [Range(0f, 1f)] public float sellRefund = 0.6f;   // fraction of everything spent that selling gives back
+
+    int spent;   // coins put into this tower: placement + upgrades
+    public int SellValue => Mathf.RoundToInt(spent * sellRefund);
 
     UnitStat stat;
     float baseDamage, baseRange, baseSpa;
@@ -67,7 +74,7 @@ public class TowerAttack : MonoBehaviour
         baseDamage = stat.damage;
         baseRange = stat.range;
         baseSpa = stat.spa;
-        if (IsLive) ApplyLevel();
+        if (IsLive) { spent = stat.cost; ApplyLevel(); }
     }
 
     void Update()
@@ -128,19 +135,33 @@ public class TowerAttack : MonoBehaviour
     {
         Vector3 origin = transform.position + Vector3.up * firePointHeight;
         Vector3 dir = Flat(target.transform.position - transform.position).normalized;
+        Quaternion face = dir == Vector3.zero ? transform.rotation : Quaternion.LookRotation(dir);
 
-        if (faceTarget && dir != Vector3.zero) transform.rotation = Quaternion.LookRotation(dir);
+        if (faceTarget) transform.rotation = face;
         GetComponent<TowerModel>()?.PlayAttack();   // swing/shoot animation
         if (muzzleFlashPrefab != null) Destroy(Instantiate(muzzleFlashPrefab, origin, Quaternion.identity), 0.08f);
+        if (meleeEffectPrefab != null)               // slash/stab that passes through the target
+            Destroy(Instantiate(meleeEffectPrefab, target.transform.position - dir * 0.6f, face), 0.5f);
 
         switch (Current.shape)
         {
             case AttackShape.Single:
-                Instantiate(projectilePrefab, origin, Quaternion.identity).Launch(target, stat.damage, 0f, this);
+                if (projectilePrefab != null)
+                    Instantiate(projectilePrefab, origin, Quaternion.identity).Launch(target, stat.damage, 0f, this);
+                else
+                    target.takeDamage(stat.damage);   // melee: instant hit
                 break;
 
             case AttackShape.AoE:
-                Instantiate(projectilePrefab, origin, Quaternion.identity).Launch(target, stat.damage, aoeRadius, this);
+                if (projectilePrefab != null)
+                    Instantiate(projectilePrefab, origin, Quaternion.identity).Launch(target, stat.damage, aoeRadius, this);
+                else
+                {
+                    Vector3 c = target.transform.position;   // melee: hit everything around the target
+                    foreach (Enemy e in FindObjectsByType<Enemy>())
+                        if (CanHit(e) && (e.transform.position - c).sqrMagnitude <= aoeRadius * aoeRadius)
+                            e.takeDamage(stat.damage);
+                }
                 break;
 
             case AttackShape.Line:
@@ -165,7 +186,7 @@ public class TowerAttack : MonoBehaviour
                     if (Vector3.Angle(dir, Flat(e.transform.position - transform.position)) <= coneAngle / 2f)
                         e.takeDamage(stat.damage);
                 if (coneEffectPrefab != null)
-                    Destroy(Instantiate(coneEffectPrefab, origin, Quaternion.LookRotation(dir)), 0.3f);
+                    Destroy(Instantiate(coneEffectPrefab, origin, face), 0.3f);
                 break;
         }
     }
@@ -178,10 +199,18 @@ public class TowerAttack : MonoBehaviour
     {
         if (Next == null) return false;
         if (GameManager.Instance != null && !GameManager.Instance.TrySpendCoins(Next.cost)) return false;
-
+                
+        spent += Next.cost;   // counts toward the sell refund
         level++;
         ApplyLevel();
         return true;
+    }
+    
+    // Gives back part of what was spent and removes the tower
+    public void Sell()
+    {
+        GameManager.Instance?.AddCoins(SellValue);
+        Destroy(gameObject);
     }
 
     // Writes the level's stats into UnitStat, so Bao's stat window shows the upgraded numbers

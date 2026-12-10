@@ -11,6 +11,7 @@ public class UnitStat : MonoBehaviour
     public int placement;
 
     public string type;
+    public int cost;
 
     
 
@@ -20,7 +21,8 @@ public class UnitStat : MonoBehaviour
         unitName = ud.name;
         damage = ud.damage; range = ud.range; spa = ud.spa;
         placement = ud.placement;
-        type = ud.type.ToString(); ;
+        type = ud.type.ToString();
+        cost = ud.cost;
         
     }
 

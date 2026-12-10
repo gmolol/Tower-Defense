@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: PubOwner
   m_EditorClassIdentifier: Assembly-CSharp::UnitData
   type: 2
-  unitName: Pub Owner
+  unitName: PUB OWNER
   unitModel: {fileID: 2378075860399809419, guid: b6fe79c6d056b4c269dcc1b158963d63, type: 3}
   damage: 3
   range: 3.5
