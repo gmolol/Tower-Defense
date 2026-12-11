@@ -4485,7 +4485,7 @@ MonoBehaviour:
   startingCoins: 10000000
   coinsPerWave: 25
   coinText: {fileID: 1087773287}
-  maxBaseHealth: 20
+  maxBaseHealth: 1
   baseHealthText: {fileID: 1387951766}
   shardsPerWave: 5
   summaryScreen: {fileID: 1143089918}
