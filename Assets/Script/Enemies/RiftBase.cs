@@ -57,13 +57,20 @@ public class RiftBase : MonoBehaviour
         wisps.localRotation = Quaternion.Euler(0, 0, spinAngle * 1.8f);
     }
 
-    // ===== move onto the last path tile =====
+    // ===== move onto the last path tile, sitting on the road surface =====
     void placeAtPathEnd()
     {
         List<Vector3> path = pathGenerator.GetWorldPath();
         if (path.Count == 0) return;              // path not made yet, try next frame
 
-        transform.position = path[path.Count - 1];
+        Vector3 end = path[path.Count - 1];
+
+        // path points float above the road (that's the height ghosts walk at),
+        // so use the top of a real road tile instead
+        Renderer road = pathGenerator.guideParent.GetComponentInChildren<Renderer>();
+        if (road != null) end.y = road.bounds.max.y;
+
+        transform.position = end;
         placed = true;
 
         // ===== remove Bao's red debug sphere so it doesn't poke through the rift =====
