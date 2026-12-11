@@ -170,6 +170,7 @@ MonoBehaviour:
   shield: 0
   rageSpeedBonus: 0
   shieldVisual: {fileID: 1874346181613861493}
+  shieldPopEffect: {fileID: 4034487541610432155, guid: 43dc37f398805094789e3204dcd0bb38, type: 3}
   distanceTravelled: 0
 --- !u!114 &-1035425255432361445
 MonoBehaviour:

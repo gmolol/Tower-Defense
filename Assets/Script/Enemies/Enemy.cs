@@ -21,9 +21,10 @@ public class Enemy : MonoBehaviour
     public bool isFlying;                // added: copied from EnemyData; only "Air" towers can hit flyers
     public float armor;                  // flat damage blocked per hit
     public float shield;                 // soaks damage before health
-    public float rageSpeedBonus;     // speeds up as health drops
+    public float rageSpeedBonus;         // speeds up as health drops
     float maxHealth;                     // remembered so we know the % of health left
     public GameObject shieldVisual;      // bubble that pops when the shield breaks
+    public GameObject shieldPopEffect;   // burst when the shield breaks
 
     [Header("Path")]
     List<Vector3> waypoints;
@@ -94,7 +95,12 @@ public class Enemy : MonoBehaviour
             shield -= blocked;
             amount -= blocked;                           // whatever's left goes to health
 
-            if (shield <= 0 && shieldVisual != null) shieldVisual.SetActive(false);   // pop the bubble
+            if (shield <= 0 && shieldVisual != null && shieldVisual.activeSelf)        // shield just broke
+            {
+                shieldVisual.SetActive(false);                                          // hide the bubble
+                if (shieldPopEffect != null)
+                    Destroy(Instantiate(shieldPopEffect, shieldVisual.transform.position, Quaternion.identity), 2f);
+            }
         }
 
         health -= amount;
