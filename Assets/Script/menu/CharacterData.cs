@@ -6,13 +6,47 @@ public class CharacterData : ScriptableObject
     public string displayName;
     [TextArea] public string description;
     public Sprite portrait;
-    public GameObject prefab;
+    public GameObject prefab;    // the champion's character model (with an Animator)
     public int unlockCost = 0;   // 0 = free from the start
+
+    [Header("Run boosts (negative = drawback)")]
+    public int bonusStartingCoins = 0;
+    public int bonusBaseHealth = 0;
+    public int bonusCoinsPerWave = 0;
+    public int bonusCoinsPerKill = 0;
+
+    [Header("Tower boosts (all towers)")]
+    public float towerDamageMultiplier = 1f;   // 1.35 = +35% damage
+    public float towerSpeedMultiplier = 1f;    // 1.2 = attacks 20% faster
+    public float towerRangeBonus = 0f;         // added to every tower's range
+
+    // One line per boost, shown on the champion card
+    public string PerkText
+    {
+        get
+        {
+            var sb = new System.Text.StringBuilder();
+            if (bonusStartingCoins != 0) sb.AppendLine($"{bonusStartingCoins:+#;-#} starting coins");
+            if (bonusBaseHealth != 0) sb.AppendLine($"{bonusBaseHealth:+#;-#} base health");
+            if (bonusCoinsPerWave != 0) sb.AppendLine($"{bonusCoinsPerWave:+#;-#} coins per wave");
+            if (bonusCoinsPerKill != 0) sb.AppendLine($"{bonusCoinsPerKill:+#;-#} coins per kill");
+            Percent(sb, towerDamageMultiplier, "tower damage");
+            Percent(sb, towerSpeedMultiplier, "tower attack speed");
+            if (towerRangeBonus != 0f) sb.AppendLine($"{towerRangeBonus:+0.#;-0.#} tower range");
+            return sb.ToString().TrimEnd();
+        }
+    }
+
+    static void Percent(System.Text.StringBuilder sb, float multiplier, string label)
+    {
+        int p = Mathf.RoundToInt((multiplier - 1f) * 100f);
+        if (p != 0) sb.AppendLine($"{p:+#;-#}% {label}");
+    }
 
     // Saved under the asset's file name, so don't rename the asset once players have unlocks
     string SaveKey => "Unlocked_" + name;
 
-    public bool IsUnlocked => unlockCost == 0 || PlayerPrefs.GetInt(SaveKey, 0) == 1;
+    public bool IsUnlocked => PlayerPrefs.GetInt(SaveKey, 0) == 1;   // even free champions must be unlocked once
 
     public void Unlock()
     {

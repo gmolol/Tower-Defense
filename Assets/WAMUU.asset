@@ -10,10 +10,20 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: eeba750cb31854facb83b6331a830783, type: 3}
-  m_Name: Char2
+  m_Name: WAMUU
   m_EditorClassIdentifier: Assembly-CSharp::CharacterData
-  displayName: 
-  description: 
+  displayName: WAMUU
+  description: 'some wagick (wack magic)
+
+
+'
   portrait: {fileID: 0}
   prefab: {fileID: 0}
-  unlockCost: 100
+  unlockCost: 75
+  bonusStartingCoins: 0
+  bonusBaseHealth: 0
+  bonusCoinsPerWave: 0
+  bonusCoinsPerKill: 0
+  towerDamageMultiplier: 1
+  towerSpeedMultiplier: 1.2
+  towerRangeBonus: 0.5

@@ -10,10 +10,17 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: eeba750cb31854facb83b6331a830783, type: 3}
-  m_Name: Char3
+  m_Name: KARS
   m_EditorClassIdentifier: Assembly-CSharp::CharacterData
-  displayName: 
-  description: 
+  displayName: KARS
+  description: "the ultimate being!\n\n "
   portrait: {fileID: 0}
   prefab: {fileID: 0}
   unlockCost: 200
+  bonusStartingCoins: 0
+  bonusBaseHealth: -5
+  bonusCoinsPerWave: 0
+  bonusCoinsPerKill: 2
+  towerDamageMultiplier: 1.35
+  towerSpeedMultiplier: 1
+  towerRangeBonus: 0

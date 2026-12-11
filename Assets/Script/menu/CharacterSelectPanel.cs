@@ -1,13 +1,24 @@
 using UnityEngine;
 using TMPro;
 
-// Fills the champion cards, handles buying locked champions, and saves the player's pick
+// Fills the champion cards, handles unlocking/buying champions, and saves the player's pick
 public class CharacterSelectPanel : MonoBehaviour
 {
     public CharacterData[] characters;
     public CharacterCard[] cards;       // Char1, Char2, Char3 in order
     public TMP_Text coinsText;
     public bool closeOnPick = false;
+
+    const string PickKey = "Champion";   // saves which champion was picked
+
+    // Restores the last saved pick. Stays empty until the player picks a champion.
+    public void LoadPick()
+    {
+        PlayerSelection.character = null;
+        string saved = PlayerPrefs.GetString(PickKey, "");
+        foreach (var c in characters)
+            if (c.name == saved && c.IsUnlocked) PlayerSelection.character = c;
+    }
 
     void Awake()
     {
@@ -29,15 +40,12 @@ public class CharacterSelectPanel : MonoBehaviour
             if (hasCharacter) cards[i].Show(characters[i]);
         }
 
-        if (PlayerSelection.character == null)
-            PlayerSelection.character = FirstUnlocked();
-
         Refresh();
     }
 
     void OnDisable() => Wallet.Changed -= RefreshCoins;
 
-    // PICK button: buys the champion if locked, then selects it
+    // Card button: first click unlocks (free or paid), the next click picks
     public void Pick(int index)
     {
         CharacterData c = characters[index];
@@ -50,9 +58,13 @@ public class CharacterSelectPanel : MonoBehaviour
                 return;
             }
             c.Unlock();
+            Refresh();       // button now says PICK
+            return;
         }
 
         PlayerSelection.character = c;
+        PlayerPrefs.SetString(PickKey, c.name);
+        PlayerPrefs.Save();
         Refresh();
         if (closeOnPick) PersistentUI.Instance.CloseAll();
     }
@@ -66,14 +78,7 @@ public class CharacterSelectPanel : MonoBehaviour
 
     void RefreshCoins()
     {
-        if (coinsText != null) coinsText.text = "COINS: " + Wallet.Coins;
-    }
-
-    CharacterData FirstUnlocked()
-    {
-        foreach (var c in characters)
-            if (c.IsUnlocked) return c;
-        return null;
+        if (coinsText != null) coinsText.text = "SHARDS: " + Wallet.Coins;
     }
 
     // Testing helpers: in Play mode, click the ⋮ on this component in the Inspector
@@ -83,9 +88,10 @@ public class CharacterSelectPanel : MonoBehaviour
     [ContextMenu("Debug: Reset Coins and Unlocks")]
     void ResetProgress()
     {
+        PlayerPrefs.DeleteKey(PickKey);
         Wallet.Reset();
         foreach (var c in characters) c.ResetUnlock();
-        PlayerSelection.character = FirstUnlocked();
+        PlayerSelection.character = null;
         if (isActiveAndEnabled) Refresh();
     }
 }

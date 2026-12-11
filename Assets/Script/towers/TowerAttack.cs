@@ -217,7 +217,8 @@ public class TowerAttack : MonoBehaviour
     void ApplyLevel()
     {
         level = Mathf.Clamp(level, 0, levels.Count - 1);
-        stat.damage = baseDamage * Current.damageMultiplier;
+        float champ = PlayerSelection.character != null ? PlayerSelection.character.towerDamageMultiplier : 1f;
+        stat.damage = baseDamage * Current.damageMultiplier * champ;   // champion damage boost
         stat.range  = baseRange + Current.rangeBonus;
         stat.spa    = baseSpa / Mathf.Max(Current.speedMultiplier, 0.01f);
         ResizeRangeDisc();

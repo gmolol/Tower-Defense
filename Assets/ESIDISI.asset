@@ -10,10 +10,20 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: eeba750cb31854facb83b6331a830783, type: 3}
-  m_Name: Char1
+  m_Name: ESIDISI
   m_EditorClassIdentifier: Assembly-CSharp::CharacterData
-  displayName: 
-  description: free char**
+  displayName: ESIDISI
+  description: 'a sir!
+
+
+'
   portrait: {fileID: 0}
   prefab: {fileID: 0}
   unlockCost: 0
+  bonusStartingCoins: 50
+  bonusBaseHealth: 10
+  bonusCoinsPerWave: 0
+  bonusCoinsPerKill: 0
+  towerDamageMultiplier: 1
+  towerSpeedMultiplier: 1
+  towerRangeBonus: 0

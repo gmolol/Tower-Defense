@@ -50,6 +50,7 @@ public class PersistentUI : MonoBehaviour
     void Start()
     {
         settings.ApplySaved(); // apply saved volume at launch, even if the panel is never opened
+        GetComponentInChildren<CharacterSelectPanel>(true)?.LoadPick();   // restore the last picked champion
     }
 
     // Esc toggles settings, which doubles as a pause menu in-game

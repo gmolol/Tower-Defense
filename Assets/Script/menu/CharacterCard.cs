@@ -22,7 +22,7 @@ public class CharacterCard : MonoBehaviour
         portrait.sprite = c.portrait;
         portrait.enabled = c.portrait != null; // hides the empty white box until there's art
         nameText.text = c.displayName;
-        descriptionText.text = c.description;
+        descriptionText.text = string.IsNullOrEmpty(c.description) ? c.PerkText : c.description + "\n" + c.PerkText;
     }
 
     public void Refresh(bool picked)
@@ -33,7 +33,7 @@ public class CharacterCard : MonoBehaviour
         portrait.color = unlocked ? Color.white : lockedTint;
         if (lockIcon != null) lockIcon.SetActive(!unlocked);
 
-        if (!unlocked) pickLabel.text = "BUY " + data.unlockCost;
+        if (!unlocked) pickLabel.text = data.unlockCost == 0 ? "UNLOCK FREE" : "BUY " + data.unlockCost;
         else pickLabel.text = picked ? "PICKED" : "PICK";
 
         pickButton.interactable = !(unlocked && picked);

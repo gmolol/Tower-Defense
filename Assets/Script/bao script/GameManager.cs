@@ -39,6 +39,14 @@ public class GameManager : MonoBehaviour
 
     void Start()
     {
+        // added: apply the picked champion's boosts
+        CharacterData champ = PlayerSelection.character;
+        if (champ != null)
+        {
+            startingCoins += champ.bonusStartingCoins;
+            maxBaseHealth += champ.bonusBaseHealth;
+            coinsPerWave  += champ.bonusCoinsPerWave;
+        }
         baseHealth = maxBaseHealth;
         startingCoin();
         UpdateHUD();
