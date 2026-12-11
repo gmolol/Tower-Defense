@@ -13,6 +13,8 @@ using TMPro;
 // health multiplier = 1 + healthGrowth * (wave - 1)
 // speed multiplier = 1 + speedGrowth * (wave - 1), capped at maxSpeedMultiplier
 // boss: every "bossEvery" waves, 1 boss is added and spawned last
+// start: waits for the player (Space / Start button) before wave 1
+// new ghosts: the first time a type appears, the info panel explains it
 // =====================================================
 
 public class WaveSpawner : MonoBehaviour
@@ -39,8 +41,14 @@ public class WaveSpawner : MonoBehaviour
     public EnemyData bossData;              // boss card (do not put inside Enemy Types)
     public int bossEvery = 10;
 
+    [Header("Wave Start")]
+    public bool waitBeforeFirstWave = true; // let the player build towers before wave 1
+    public bool waitEveryWave = false;      // Bloons style: the player starts every wave themselves
+    public GameObject startButton;          // optional UI button (its OnClick calls startWaveButton)
+
     [Header("Effects")]
     public GameObject deathPopEffect;       // particle burst when an enemy is killed
+    public TMP_FontAsset bossFont;          // font for the floating "BOSS" label
 
     [Header("UI")]
     public TMP_Text waveText;               // HUD text: "Wave 5" / "BOSS WAVE 10!" / "Wave 6 in 3"
@@ -54,7 +62,9 @@ public class WaveSpawner : MonoBehaviour
 
     float timer = 0f;
     bool onBreak = false;
+    bool waitingForPlayer = false;          // true = break doesn't end until the player presses start
     bool bossPending = false;               // true = this wave still has a boss to send
+    HashSet<EnemyData> seenTypes = new HashSet<EnemyData>();   // ghost types already introduced this game
 
 
     void Update()
@@ -75,15 +85,15 @@ public class WaveSpawner : MonoBehaviour
                 {
                     spawnEnemy(bossData);
                     bossPending = false;
-            }
-            else
+                }
+                else
                 {
                     spawnEnemy(pickEnemy());
                 }
                 enemiesLeftToSpawn--;
                 timer = timeBetweenSpawns;
+            }
         }
-    }
 
         //  2. wave cleared: start the break
         else if (enemiesAlive == 0 && !onBreak)
@@ -95,19 +105,34 @@ public class WaveSpawner : MonoBehaviour
             }
             onBreak = true;
             timer = timeBetweenWaves;
+
+            // decide if this break needs the player to press start
+            waitingForPlayer = (currentWave == 0 && waitBeforeFirstWave) || (currentWave > 0 && waitEveryWave);
         }
-        //  3. break over: start the next wave
-        else if (onBreak && timer <= 0f)
+        //  3. break over: start the next wave (only counts down if we're not waiting for the player)
+        else if (onBreak && !waitingForPlayer && timer <= 0f)
         {
             startWave();
         }
-        // show the countdown during the break
-        if (onBreak && waveText != null)
+
+        // Space: start the next wave now (also skips a countdown)
+        if (onBreak && Keyboard.current.spaceKey.wasPressedThisFrame)
         {
-            waveText.text = $"Wave {currentWave + 1} in {Mathf.CeilToInt(timer)}";
+            startWaveButton();
         }
 
-        // TEST: press K to deal 5 damage to every enemy (towers can't attack yet)
+        // only show the start button during a break
+        if (startButton != null) startButton.SetActive(onBreak);
+
+        // HUD text during the break
+        if (onBreak && waveText != null)
+        {
+            waveText.text = waitingForPlayer
+                ? $"Press SPACE to start\nWave {currentWave + 1}"
+                : $"Wave {currentWave + 1} in {Mathf.CeilToInt(timer)}";
+        }
+
+        // TEST: press K to deal 5 damage to every enemy
         if (Keyboard.current.kKey.wasPressedThisFrame)
         {
             foreach (Enemy e in FindObjectsByType<Enemy>())
@@ -118,10 +143,18 @@ public class WaveSpawner : MonoBehaviour
     }
 
 
+    // called by Space or the UI button - must be public so the button can see it
+    public void startWaveButton()
+    {
+        if (!onBreak) return;            // a wave is already running, ignore
+        startWave();
+    }
+
     // Wave Helper
     void startWave()
     {
         onBreak = false;
+        waitingForPlayer = false;
         currentWave++;
 
         enemiesLeftToSpawn = getEnemyCount(currentWave);
@@ -135,7 +168,6 @@ public class WaveSpawner : MonoBehaviour
             bossPending = true;
             enemiesLeftToSpawn++;
             Debug.Log($"BOSS WAVE {currentWave}: {bossData.enemyName} incoming!");
-    
         }
         Debug.Log($"Wave {currentWave} started: {enemiesLeftToSpawn} enemies, health x{healthMultiplier:F1}, speed x{speedMultiplier:F2}");
         // update the HUD
@@ -176,7 +208,7 @@ public class WaveSpawner : MonoBehaviour
             if (ed.firstWave <= currentWave)
             {
                 // add the card once per raffle ticket (spawnWeight)
-                // Raptor (3) + Triceratops (1) = [Raptor, Raptor, Raptor, Triceratops]
+                // WhiteGhost (3) + OrangeGhost (1) = [White, White, White, Orange]
                 for (int i = 0; i < ed.spawnWeight; i++)
                 {
                     allowed.Add(ed);
@@ -203,13 +235,29 @@ public class WaveSpawner : MonoBehaviour
         Enemy e = enemy.GetComponent<Enemy>();
         e.initializeEnemy(ed, path, healthMultiplier);
         e.speed *= speedMultiplier;     // speed scaling (done here so Enemy.cs doesn't need change)
+
         // give every wave enemy a health bar
         if (enemy.GetComponent<EnemyHealthBar>() == null)
         {
             enemy.AddComponent<EnemyHealthBar>();
         }
+
         // particle burst when enemy is killed
         DeathPop dp = enemy.AddComponent<DeathPop>();
         dp.popEffect = deathPopEffect;
+
+        // boss: floating "BOSS" label + red aura
+        if (ed.type == EnemyData.enemyType.Boss)
+        {
+            BossMarker marker = enemy.AddComponent<BossMarker>();
+            marker.labelFont = bossFont;    // hand over the font before its Start() runs
+        }
+
+        // first time this ghost type shows up: pause and explain it
+        if (!seenTypes.Contains(ed))
+        {
+            seenTypes.Add(ed);
+            GhostInfoPanel.Instance?.show(ed);
+        }
     }
 }

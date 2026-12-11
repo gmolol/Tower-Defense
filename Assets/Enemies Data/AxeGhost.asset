@@ -25,3 +25,5 @@ MonoBehaviour:
   rageSpeedBonus: 1
   firstWave: 4
   spawnWeight: 1
+  description: A wounded spirit. The more you hurt it, the faster it charges. Finish it quickly.
+  icon: {fileID: 0}

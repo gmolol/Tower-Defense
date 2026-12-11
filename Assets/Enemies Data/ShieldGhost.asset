@@ -25,3 +25,5 @@ MonoBehaviour:
   rageSpeedBonus: 0
   firstWave: 6
   spawnWeight: 3
+  description: Protected by a magic bubble that absorbs damage. Break the shield first.
+  icon: {fileID: 0}

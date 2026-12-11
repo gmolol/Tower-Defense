@@ -20,9 +20,17 @@ public class PropScatter : MonoBehaviour
     public int plotCount = 5;
     public float graveHeight = 1.2f;
 
+    [Header("Monuments (stacked graves)")]
+    [Range(0f, 1f)] public float monumentChance = 0.3f;   // chance a grave becomes a stacked monument
+    public GameObject[] monumentBases;        // blocky stones that can have things on top
+    public GameObject[] monumentTops;         // finishing piece (crosses)
+    public int maxLevels = 3;                 // tallest stack (including the top piece)
+    [Range(0.5f, 1f)] public float levelShrink = 0.85f;   // each level is this much of the one below (0.85 = 85%)
+
     [Header("Lanterns")]
     public GameObject lanternModel;
-    public int lanternEvery = 6;              // one lantern every N path points
+    public float lanternSpacing = 8f;         // distance along the road between lanterns
+    public float lanternOffset = 1.4f;        // how far from the road's center line (wider road now)
     public float lanternHeight = 1.8f;
     public Color lanternColor = new Color(1f, 0.65f, 0.3f);   // warm orange
     public float lanternFacingOffset = 0f;    // tweak (0 / 90 / 180 / 270) until the arm points over the road
@@ -84,29 +92,52 @@ public class PropScatter : MonoBehaviour
         placeTrees();
     }
 
-    // ===== lanterns beside the road, switching sides each time =====
+        // ===== walk along the road and drop a lantern every lanternSpacing units =====
     void placeLanterns()
     {
+        float walked = 0f;                        // how far along the road we are
+        float nextAt = lanternSpacing * 0.5f;     // first lantern half a gap in, not right at the spawn
         int n = 0;
-        for (int i = lanternEvery; i < path.Count - 2; i += lanternEvery)
+
+        for (int i = 0; i < path.Count - 1; i++)
         {
-            Vector3 dir = path[i + 1] - path[i];
-            dir.y = 0f;
-            dir.Normalize();
-            Vector3 side = new Vector3(-dir.z, 0f, dir.x);   // turn the road direction 90 degrees = points off the side
-            if (n % 2 == 1) side = -side;                    // every other lantern goes on the other side
-            n++;
+            Vector3 a = path[i];
+            Vector3 b = path[i + 1];
+            float segLen = Vector3.Distance(a, b);
 
-            Vector3 spot = path[i] + side * 1.1f;
-            spot.y = map.max.y;
-            if (blocked(spot, 0.3f, 0.7f)) continue;         // e.g. a corner where another road piece is right there
+            // could be 0, 1 or more lanterns on this piece of road
+            while (nextAt <= walked + segLen)
+            {
+                float t = (nextAt - walked) / segLen;           // how far along THIS piece (0 to 1)
+                Vector3 onRoad = Vector3.Lerp(a, b, t);
 
-            // face the road: -side points from the lantern back toward the road
-            float faceRoad = Quaternion.LookRotation(-side).eulerAngles.y + lanternFacingOffset;
-            spawn(lanternModel, spot, faceRoad, lanternHeight, Color.white);
-            addLight(spot);
-            claim(spot, 0.8f);
+                Vector3 dir = b - a;
+                dir.y = 0f;
+                dir.Normalize();
+                Vector3 side = new Vector3(-dir.z, 0f, dir.x);
+                if (n % 2 == 1) side = -side;                   // alternate sides
+                n++;
+
+                if (!tryLantern(onRoad, side)) tryLantern(onRoad, -side);   // blocked? try the other side
+
+                nextAt += lanternSpacing;
+            }
+            walked += segLen;
         }
+    }
+
+    // ===== place one lantern beside the road if the spot is free =====
+    bool tryLantern(Vector3 onRoad, Vector3 side)
+    {
+        Vector3 spot = onRoad + side * lanternOffset;
+        spot.y = map.max.y;
+        if (blocked(spot, 0.3f, lanternOffset - 0.4f)) return false;   // another road piece or a prop is in the way
+
+        float faceRoad = Quaternion.LookRotation(-side).eulerAngles.y + lanternFacingOffset;
+        spawn(lanternModel, spot, faceRoad, lanternHeight, Color.white);
+        addLight(spot);
+        claim(spot, 0.8f);
+        return true;
     }
 
     // ===== a ring of tall stones around the rift, facing inward =====
@@ -145,7 +176,7 @@ public class PropScatter : MonoBehaviour
 
         // dirt mound right where they spawn
         if (spawnGraveMound != null)
-            spawnScaled(spawnGraveMound, start, faceRoad, graveScale, Color.white);
+            spawnScaled(spawnGraveMound, start, faceRoad, graveScale, new Color(0.55f, 0.45f, 0.4f));
 
         // big headstone just BEHIND the spawn (opposite of where they walk), facing down the road
         Vector3 stonePos = start - dir * 1.3f;
@@ -194,12 +225,43 @@ public class PropScatter : MonoBehaviour
             {
                 float offset = (g - (count - 1) / 2f) * 0.9f;   // spread them in a centered row, 0.9 apart
                 Vector3 pos = center + rot * new Vector3(offset, 0f, 0f);
-                GameObject prefab = gravestones[Random.Range(0, gravestones.Length)];
-                spawnScaled(prefab, pos, facing + Random.Range(-12f, 12f), graveScale * Random.Range(0.85f, 1.15f), graveTint);
+                placeGrave(pos, facing, graveScale * Random.Range(0.85f, 1.15f));
             }
 
             claim(center, 1.8f);
             made++;
+        }
+    }
+
+    // ===== one normal grave, or (sometimes) a stacked monument =====
+    void placeGrave(Vector3 pos, float facing, float scale)
+    {
+        // most graves: a single normal gravestone
+        if (Random.value > monumentChance || monumentBases.Length == 0)
+        {
+            GameObject prefab = gravestones[Random.Range(0, gravestones.Length)];
+            spawnScaled(prefab, pos, facing + Random.Range(-12f, 12f), scale, graveTint);
+            return;
+        }
+
+        // monument: stack blocky stones, each one a bit smaller
+        int levels = Random.Range(3, maxLevels + 1);              // 3 to maxLevels pieces tall
+        Vector3 spot = pos;
+        for (int i = 0; i < levels; i++)
+        {
+            bool lastPiece = (i == levels - 1);
+            GameObject[] choices = (lastPiece && monumentTops.Length > 0) ? monumentTops : monumentBases;
+            GameObject prefab = choices[Random.Range(0, choices.Length)];
+
+            GameObject piece = spawnScaled(prefab, spot, facing + Random.Range(-6f, 6f), scale, graveTint);
+
+            // line the stone's real center up with the stack (the model's pivot isn't always in the middle)
+            Vector3 c = piece.GetComponentInChildren<Renderer>().bounds.center;
+            piece.transform.position += new Vector3(pos.x - c.x, 0f, pos.z - c.z);
+
+            // next piece sits exactly on top of this one, and is 25% smaller
+            spot.y = piece.GetComponentInChildren<Renderer>().bounds.max.y;
+            scale *= levelShrink;
         }
     }
 

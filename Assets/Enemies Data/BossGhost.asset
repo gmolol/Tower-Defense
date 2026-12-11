@@ -25,3 +25,5 @@ MonoBehaviour:
   rageSpeedBonus: 0
   firstWave: 10
   spawnWeight: 0
+  description: An ancient spirit. Its armor shrugs off weak attacks. Bring your strongest towers.
+  icon: {fileID: 0}

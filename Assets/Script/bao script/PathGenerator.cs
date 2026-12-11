@@ -39,6 +39,14 @@ public class PathGenerator : MonoBehaviour
     Vector2Int startNode;
     Vector2Int endNode;
 
+    [Header("Crossings - added by Gmo")]
+    public bool allowCrossings = false;                        // let the path loop back and cross over itself (Bloons style)
+    [UnityEngine.Range(0, 5)] public int backWeight = 1;       // how often it may step left (needed to loop back)
+    [UnityEngine.Range(1, 10)] public int crossingWeight = 6;  // how strongly it takes a crossing when one is possible
+    public int maxCrossings = 2;
+    public int minCrossings = 1;                               // try for at least this many (falls back if it can't)
+    int crossings;
+
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
@@ -235,18 +243,44 @@ public class PathGenerator : MonoBehaviour
      */
     public void generatePath()
     {
+        List<Vector2Int> backup = null;   // a long-enough path without enough crossings, just in case (added by Gmo)
+
         for (int attempt = 0; attempt < maxAttempts; attempt++)
         {
             walk();
 
             if (path.Count >= minLength)
             {
-                Debug.Log($"Path found: {path.Count} nodes (attempt {attempt + 1})");
-                return;
+                if (!allowCrossings || crossings >= minCrossings)
+                {
+                    Debug.Log($"Path found: {path.Count} nodes, {crossings} crossings (attempt {attempt + 1})");
+                    return;
+                }
+                if (backup == null) backup = new List<Vector2Int>(path);
             }
         }
 
-        Debug.LogWarning("Could not reach minLength. Lower it, lower forwardWeight, or turn off noTouching.");
+        // couldn't get enough crossings: use the backup path instead (added by Gmo)
+        if (backup != null)
+        {
+            path = backup;
+            onPath = new HashSet<Vector2Int>(backup);
+            Debug.Log("No path with enough crossings found - using one without.");
+            return;
+        }
+
+        // last resort: original behavior (no loops), which always finishes
+        bool saved = allowCrossings;
+        allowCrossings = false;
+        for (int attempt = 0; attempt < maxAttempts; attempt++)
+        {
+            walk();
+            if (path.Count >= minLength) break;
+        }
+        allowCrossings = saved;
+
+        if (path.Count < minLength)
+            Debug.LogWarning("Could not reach minLength. Lower it, lower forwardWeight, or turn off noTouching.");
     }
 
     
@@ -254,48 +288,70 @@ public class PathGenerator : MonoBehaviour
     {
         path.Clear();
         onPath.Clear();
+        crossings = 0;
 
         Vector2Int pos = startNode;
         path.Add(pos);
         onPath.Add(pos);
 
+        int safety = row * col * 2;   // give up if it wanders too long (added by Gmo)
+
         while (pos != endNode)
         {
-            Vector2Int next;
+            if (--safety < 0) { path.Clear(); return; }
 
             if (pos.x == col - 1)
             {
                 // last column: walk straight up or down to the end row
                 int step = endNode.y > pos.y ? 1 : -1;
-                next = new Vector2Int(pos.x, pos.y + step);
+                pos = new Vector2Int(pos.x, pos.y + step);
+                path.Add(pos);
+                onPath.Add(pos);
+                continue;
             }
-            else
+
+            // each option is the list of cells that move adds (1 cell = normal step, 3 cells = a crossing)
+            List<Vector2Int[]> options = new List<Vector2Int[]>();
+
+            Vector2Int right = new Vector2Int(1, 0);
+            Vector2Int up = new Vector2Int(0, -1);     // row 0 is the top
+            Vector2Int down = new Vector2Int(0, 1);
+            Vector2Int left = new Vector2Int(-1, 0);
+
+            // right is always allowed (unless it's already road), added several times so the path favors moving forward
+            Vector2Int r = pos + right;
+            bool rightOk = allowCrossings ? canStep(r, pos) : (inGrid(r) && !onPath.Contains(r));
+            if (rightOk) addOption(options, new[] { r }, forwardWeight);
+
+            if (canStep(pos + up, pos)) addOption(options, new[] { pos + up }, 1);
+            if (canStep(pos + down, pos)) addOption(options, new[] { pos + down }, 1);
+            if (allowCrossings && canStep(pos + left, pos)) addOption(options, new[] { pos + left }, backWeight);
+
+            // crossings (added by Gmo): step up to old road, straight over it, and land on the far side
+            if (allowCrossings && crossings < maxCrossings)
             {
-                List<Vector2Int> options = new List<Vector2Int>();
-
-                // right is always allowed, added several times so the path favors moving forward
-                Vector2Int right = pos + new Vector2Int(1, 0);
-                for (int i = 0; i < forwardWeight; i++) options.Add(right);
-
-                Vector2Int up = pos + new Vector2Int(0, -1);   // row 0 is the top
-                Vector2Int down = pos + new Vector2Int(0, 1);
-
-                if (canStep(up, pos)) options.Add(up);
-                if (canStep(down, pos)) options.Add(down);
-
-                next = options[Random.Range(0, options.Count)];
+                foreach (Vector2Int d in new[] { right, up, down, left })
+                    if (canCross(pos, d)) addOption(options, new[] { pos + d, pos + d * 2, pos + d * 3 }, crossingWeight);
             }
 
-            pos = next;
-            path.Add(pos);
-            onPath.Add(pos);
+            if (options.Count == 0) { path.Clear(); return; }   // boxed in: throw this attempt away and retry
+
+            Vector2Int[] move = options[Random.Range(0, options.Count)];
+            if (move.Length == 3) crossings++;
+
+            foreach (Vector2Int cell in move)
+            {
+                path.Add(cell);
+                onPath.Add(cell);    // the crossing cell is already in onPath - adding it again is harmless
+            }
+            pos = move[move.Length - 1];
         }
     }
 
     
     bool canStep(Vector2Int cell, Vector2Int cameFrom)
     {
-        if (cell.y < 0 || cell.y >= row) return false;        // off the grid
+        if (!inGrid(cell)) return false;                      // off the grid (now checks left/right too - Gmo)
         if (onPath.Contains(cell)) return false;               // already used
         if (noTouching && touchesPath(cell, cameFrom)) return false;
         return true;
@@ -315,6 +371,40 @@ public class PathGenerator : MonoBehaviour
             if (n != cameFrom && onPath.Contains(n)) return true;
         }
         return false;
+    }
+
+    // ===== crossing check (added by Gmo) =====
+    // from pos going direction d: a = free cell, c = old road, b = free cell on the far side
+    bool canCross(Vector2Int pos, Vector2Int d)
+    {
+        Vector2Int a = pos + d;
+        Vector2Int c = a + d;
+        Vector2Int b = c + d;
+        Vector2Int side = new Vector2Int(d.y, d.x);        // 90 degrees from our direction
+
+        if (!inGrid(a) || !inGrid(b)) return false;
+        if (onPath.Contains(a) || !onPath.Contains(c) || onPath.Contains(b)) return false;
+
+        // the old road must run straight across us at c (a "+"), not turn there
+        if (!onPath.Contains(c + side) || !onPath.Contains(c - side)) return false;
+
+        // the approach cell may only touch the road straight ahead of it
+        if (onPath.Contains(a + side) || onPath.Contains(a - side)) return false;
+
+        // the landing cell has to be clear (the crossing behind it doesn't count)
+        if (noTouching && touchesPath(b, c)) return false;
+        return true;
+    }
+
+    bool inGrid(Vector2Int c)
+    {
+        return c.x >= 0 && c.x < col && c.y >= 0 && c.y < row;
+    }
+
+    // add the same move several times = a higher chance it gets picked
+    void addOption(List<Vector2Int[]> options, Vector2Int[] cells, int weight)
+    {
+        for (int i = 0; i < weight; i++) options.Add(cells);
     }
 
     
