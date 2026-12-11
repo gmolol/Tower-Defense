@@ -4489,7 +4489,7 @@ MonoBehaviour:
   baseHealthText: {fileID: 1387951766}
   shardsPerWave: 5
   summaryScreen: {fileID: 1143089918}
-  wavesToWin: 1
+  wavesToWin: 0
   victoryBonusShards: 20
 --- !u!1 &2058727567
 GameObject:
