@@ -20,5 +20,10 @@ MonoBehaviour:
   damageToBase: 1
   reward: 3
   isFlying: 0
+  armor: 0
+  shield: 0
+  rageSpeedBonus: 0
   firstWave: 1
   spawnWeight: 3
+  description: A restless spirit drifting toward the rift. Weak alone, dangerous in numbers.
+  icon: {fileID: 0}

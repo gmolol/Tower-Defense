@@ -25,3 +25,5 @@ MonoBehaviour:
   rageSpeedBonus: 0
   firstWave: 7
   spawnWeight: 1
+  description: A cursed wizard. Every few seconds it stuns nearby towers. Keep towers spread out.
+  icon: {fileID: 0}

@@ -1,7 +1,7 @@
 using UnityEngine;
 
 // ==================================================================
-// EnemyData: stat card for one enemy type (Raptor, Triceratops, ...)
+// EnemyData: stat card for one enemy type (WhiteGhost, ShieldGhost, ...)
 // Create one: right-click > Create > Scriptable Objects > EnemyData
 // ==================================================================
 [CreateAssetMenu(fileName = "EnemyData", menuName = "Scriptable Objects/EnemyData")]
@@ -37,4 +37,8 @@ public class EnemyData : ScriptableObject
     [Header("Waves")]
     public int firstWave;
     public int spawnWeight = 1;
+
+    [Header("Info Panel")]
+    [TextArea(2, 4)] public string description;   // shown the first time this ghost appears
+    public Sprite icon;                            // optional picture for the info panel
 }

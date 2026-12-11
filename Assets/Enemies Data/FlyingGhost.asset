@@ -20,5 +20,10 @@ MonoBehaviour:
   damageToBase: 2
   reward: 6
   isFlying: 1
+  armor: 0
+  shield: 0
+  rageSpeedBonus: 0
   firstWave: 5
   spawnWeight: 1
+  description: Floats above the ground. Only Rangers and Wizards can hit it.
+  icon: {fileID: 0}
