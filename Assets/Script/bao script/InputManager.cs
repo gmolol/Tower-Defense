@@ -81,7 +81,7 @@ public class InputManager : MonoBehaviour
         pitch = e.x;
         yaw = targetYaw = e.y;
 
-        unitList = unitObject.unit_list;
+        unitList = handManager.unitList;
 
 
         initializeDisplay();
@@ -358,6 +358,8 @@ public class InputManager : MonoBehaviour
     //      Unit placement helper
     // ===================================
     // Places the selected unit where the player clicked, if it's on the play area and they can afford it
+
+    
     void rayCastandPlace(int index)
     {
         // don't place a tower when clicking on UI (settings panel, stat window, etc.)
@@ -385,6 +387,9 @@ public class InputManager : MonoBehaviour
                 tower.transform.GetChild(0).gameObject.SetActive(false);
                 currentUnit = DESELECTED;
                 Destroy(phantom);
+
+                handManager.removeInvUnit(index);
+
             }
         }
     }
@@ -447,24 +452,32 @@ public class InputManager : MonoBehaviour
             {
                 if (currentUnit == i) { currentUnit = DESELECTED; Destroy(phantom); return true;  }
                 if (phantom) { Destroy(phantom); }
+                if (unitList.Count > 0 && i < unitList.Count) 
+                {
+                    currentUnit = i;
+
+                    phantom = Instantiate(unitList[i].unitModel);
+                    Vector3 yOffset = new Vector3(0f, phantom.GetComponent<MeshRenderer>().bounds.size.y / 2, 0f);
+                    createRange(phantom.transform, unitList[i].range, yOffset);
+
+
+
+                    return true;
+                }
                 
-                currentUnit = i;
-
-                phantom = Instantiate(unitList[i].unitModel);
-                Vector3 yOffset = new Vector3(0f, phantom.GetComponent<MeshRenderer>().bounds.size.y / 2, 0f);
-                createRange(phantom.transform, unitList[i].range, yOffset);
-                
-
-
-                return true;
             }
         }
         return false;
-
     }
 
     public void closeRangeLast() 
     {
         lastSelected.transform.GetChild(0).gameObject.SetActive(false);
     }
+
+
+    public void updList() 
+    {
+        unitList = handManager.unitList;
+    }   
 }

@@ -13,7 +13,7 @@ public class SettingsPanel : MonoBehaviour
     {
         musicSlider.value = PlayerPrefs.GetFloat("MusicVol", 0.75f);
         sfxSlider.value = PlayerPrefs.GetFloat("SfxVol", 0.75f);
-        fullscreenToggle.isOn = Screen.fullScreen;
+        //fullscreenToggle.isOn = Screen.fullScreen;
         SetMusic(musicSlider.value);
         SetSfx(sfxSlider.value);
     }

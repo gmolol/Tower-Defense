@@ -3,12 +3,24 @@ using System.Collections.Generic;
 using Unity.VisualScripting;
 using UnityEngine.InputSystem;
 using System.Text;
+using System.Linq;
+using TMPro;
 public class HandManager : MonoBehaviour
 {
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
+
+    public List<UnitData> unitList = new List<UnitData>();
+    public UnitList unitPack;
+    
+    public InputManager inputManager;
+    public GameManager gameManager;
+    public GameObject Hotbar;
+    public TMP_Text rollCost;
+
+    public int costStart = 50;
     void Start()
     {
-        
+        rollCost.text = "Cost: " + costStart.ToString(); 
+
         
     }
 
@@ -17,4 +29,62 @@ public class HandManager : MonoBehaviour
     {
         
     }
+
+    public void rand_n_addUnit() 
+    {
+        
+        // If have 5 unit in hand return
+        if (unitList.Count > 4) 
+        {
+            return;
+        }
+        // if not enough coin then return
+        if (!gameManager.TrySpendCoins(costStart))
+        {
+            return;
+        }
+        int randomIndex = Random.Range(0, unitPack.unit_list.Count);
+        UnitData curr = unitPack.unit_list[randomIndex];
+
+        unitList.Add(curr);
+        costStart +=  Mathf.RoundToInt(Mathf.Pow(((costStart * 5) / 100),2));
+        rollCost.text = "Cost: " + costStart.ToString();
+        updInv();
+
+
+    }
+
+
+    public void updInv() 
+    {
+        int count = 0;
+        foreach (UnitData ud in unitList) 
+        {
+
+            if (ud != null)
+            {
+                Hotbar.transform.GetChild(count).GetChild(0).GetComponent<TMP_Text>().text = ud.name;
+            }
+            count += 1;
+        }
+
+        inputManager.updList();
+    }
+
+    public void removeInvUnit(int index) 
+    {
+        unitList.RemoveAt(index);
+        print(unitList.Count);
+        clearInv();
+        updInv();
+    }
+
+    public void clearInv() 
+    {
+        foreach (Transform t in Hotbar.transform) 
+        {
+            t.GetChild(0).GetComponent<TMP_Text>().text = "";
+        }
+    }
+    
 }
