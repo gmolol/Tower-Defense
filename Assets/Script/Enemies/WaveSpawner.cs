@@ -49,6 +49,7 @@ public class WaveSpawner : MonoBehaviour
     [Header("Effects")]
     public GameObject deathPopEffect;       // particle burst when an enemy is killed
     public TMP_FontAsset bossFont;          // font for the floating "BOSS" label
+    public TMP_FontAsset popupFont;         // font for the floating "+coins" text
 
     [Header("UI")]
     public TMP_Text waveText;               // HUD text: "Wave 5" / "BOSS WAVE 10!" / "Wave 6 in 3"
@@ -66,6 +67,10 @@ public class WaveSpawner : MonoBehaviour
     bool bossPending = false;               // true = this wave still has a boss to send
     HashSet<EnemyData> seenTypes = new HashSet<EnemyData>();   // ghost types already introduced this game
 
+    void Start()
+    {
+        FloatingText.font = popupFont;      // every floating text uses this font
+    }
 
     void Update()
     {
