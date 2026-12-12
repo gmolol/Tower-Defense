@@ -13,9 +13,9 @@ MonoBehaviour:
   m_Name: KARS
   m_EditorClassIdentifier: Assembly-CSharp::CharacterData
   displayName: KARS
-  description: "the ultimate being!\n\n "
+  description: "the ultimate being!\n "
   portrait: {fileID: 0}
-  prefab: {fileID: 0}
+  prefab: {fileID: 5463055160067566373, guid: 5010c814a06744c1fb9081b4f8031cc0, type: 3}
   unlockCost: 200
   bonusStartingCoins: 0
   bonusBaseHealth: -5

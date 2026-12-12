@@ -3127,6 +3127,7 @@ Transform:
   - {fileID: 1257961066}
   - {fileID: 1229062925}
   - {fileID: 2054048718}
+  - {fileID: 1901413022}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1296297646
@@ -3253,6 +3254,9 @@ MonoBehaviour:
   graveTint: {r: 0.85, g: 0.85, b: 0.8, a: 1}
   roadGap: 1.2
   maxTries: 400
+  obstacleScale: 0.5
+  obstacleSpots: []
+  obstacleRadii: []
 --- !u!1 &1382599007
 GameObject:
   m_ObjectHideFlags: 0
@@ -4988,6 +4992,61 @@ MonoBehaviour:
   m_ShadowLayerMask: 1
   m_RenderingLayers: 1
   m_ShadowRenderingLayers: 1
+--- !u!1 &1901413021
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1901413022}
+  - component: {fileID: 1901413023}
+  m_Layer: 0
+  m_Name: ChampionSpawner
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1901413022
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1901413021}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1271565646}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1901413023
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1901413021}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e35253b52fa234a5bb5d6157ea7050a9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ChampionSpawner
+  pathGenerator: {fileID: 562229725}
+  inputManager: {fileID: 1981926777}
+  groundMask:
+    serializedVersion: 2
+    m_Bits: 80
+  championScale: 0.7
+  testChampion: {fileID: 11400000, guid: 30d582582d6c64d10bbcd16dbe30a594, type: 2}
+  moveSpeed: 7
+  sprintMultiplier: 1.6
+  ringMaterial: {fileID: 2100000, guid: 83274a613857c41f99fe7032873be66d, type: 2}
+  gemMaterial: {fileID: 2100000, guid: b83f9bdf98c9e4fcf91bb276aa221240, type: 2}
 --- !u!1 &1914592395
 GameObject:
   m_ObjectHideFlags: 0
@@ -5266,6 +5325,9 @@ MonoBehaviour:
   hitMask:
     serializedVersion: 2
     m_Bits: 64
+  follow: {fileID: 0}
+  following: 1
+  followZoom: 8
 --- !u!4 &1981926778
 Transform:
   m_ObjectHideFlags: 0

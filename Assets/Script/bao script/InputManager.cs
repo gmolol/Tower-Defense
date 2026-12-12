@@ -69,6 +69,12 @@ public class InputManager : MonoBehaviour
     public LayerMask hitMask;
     [Header("Constant")]
     const int DESELECTED = -1;
+
+    [Header("Champion follow")]       // added (Jal)
+    public Transform follow;          // set by ChampionSpawner; the camera follows this
+    public bool following = true;     // F toggles between following the champion and the free camera
+    public float followZoom = 8f;     // zoom used when the champion first appears (smaller = closer)
+    Transform followed;               // remembers which champion we already zoomed in on
     
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
@@ -113,6 +119,18 @@ public class InputManager : MonoBehaviour
         }
         //print(scroll);
 
+        // added (Jal): when the champion first appears, zoom in so the camera can follow it
+        // (fully zoomed out, the whole map fits on screen and the camera has nowhere to move)
+        if (follow != null && follow != followed)
+        {
+            followed = follow;
+            zoom = Mathf.Min(zoom, followZoom);
+        }
+
+        // added (Jal): F switches between following the champion and the free camera
+        if (follow != null && Keyboard.current.fKey.wasPressedThisFrame) following = !following;
+        bool followChampion = follow != null && following;
+
         zoom = Mathf.Clamp(zoom, 4f, getMaxZoom());     // can't zoom out past the map (added by Gmo)
         cam.orthographicSize = Mathf.SmoothDamp(cam.orthographicSize, zoom, ref velocity, 0.25f);
         //move = inp.ReadValue<Vector3>().normalized;
@@ -131,7 +149,7 @@ public class InputManager : MonoBehaviour
         Vector3 move = Quaternion.Euler(0f, yaw, 0f) * raw;
 
 
-        tarPos += move.normalized * speed;
+        if (!followChampion) tarPos += move.normalized * speed;   // changed (Jal): WASD pans only in free camera; otherwise it moves the champion
 
         // ===================================
         //  KEEP THE VIEW ON THE MAP (added by Gmo)
@@ -141,6 +159,8 @@ public class InputManager : MonoBehaviour
         float lookAhead = getLookAhead();
         Vector3 forward = Quaternion.Euler(0f, yaw, 0f) * Vector3.forward;
         Vector3 focus = tarPos + forward * lookAhead;
+
+        if (followChampion) focus = follow.position;    // added (Jal): look at the champion
 
         // first frame the path exists: aim at the middle of the path
         bool snap = false;
@@ -441,7 +461,8 @@ public class InputManager : MonoBehaviour
 
     bool isNumKeyPressed() 
     {
-        for (int i = 0; i < digits.Length; i++) 
+        // only check keys that have a unit in the list (stops errors when pressing a key with no unit) (added by Jal)
+        for (int i = 0; i < digits.Length && i < unitList.Count; i++) 
         {
             if (Keyboard.current[digits[i]].wasPressedThisFrame) 
             {
@@ -465,6 +486,7 @@ public class InputManager : MonoBehaviour
 
     public void closeRangeLast() 
     {
+        if (lastSelected == null) return;   // added (Jal): nothing selected (e.g. the tower was just sold)
         lastSelected.transform.GetChild(0).gameObject.SetActive(false);
     }
 }

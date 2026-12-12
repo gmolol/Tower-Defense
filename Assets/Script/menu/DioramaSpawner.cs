@@ -24,7 +24,7 @@ public class DioramaSpawner : MonoBehaviour
 
     void Update()
     {
-        if (path == null)
+        if (path == null || path.Count < 2)
         {
             if (pathGenerator.path.Count < 2) return;   // wait for Bao's PathGenerator
             path = pathGenerator.GetWorldPath();

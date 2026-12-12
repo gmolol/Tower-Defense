@@ -15,10 +15,9 @@ MonoBehaviour:
   displayName: WAMUU
   description: 'some wagick (wack magic)
 
-
 '
   portrait: {fileID: 0}
-  prefab: {fileID: 0}
+  prefab: {fileID: 7324605816339280553, guid: f5f3e7575a66c4fb0a69e5b0ec138619, type: 3}
   unlockCost: 75
   bonusStartingCoins: 0
   bonusBaseHealth: 0

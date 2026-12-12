@@ -156,6 +156,11 @@ MonoBehaviour:
   noTouching: 1
   maxAttempts: 100
   path: []
+  allowCrossings: 0
+  backWeight: 1
+  crossingWeight: 6
+  maxCrossings: 2
+  minCrossings: 1
 --- !u!4 &35007556
 Transform:
   m_ObjectHideFlags: 0
@@ -1590,6 +1595,7 @@ MonoBehaviour:
   cyanGhost: {fileID: 565861811}
   eraFonts:
   - {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  - {fileID: 11400000, guid: d2aab2cbf81b4094d89a3bd67c623ff0, type: 2}
   minWait: 2
   maxWait: 5
   burstTime: 0.35
@@ -1728,7 +1734,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -118, y: 143}
+  m_AnchoredPosition: {x: -118, y: 148}
   m_SizeDelta: {x: 552.314, y: 50}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1591558803
@@ -1785,7 +1791,7 @@ MonoBehaviour:
   m_fontSizeMin: 18
   m_fontSizeMax: 72
   m_fontStyle: 0
-  m_HorizontalAlignment: 2
+  m_HorizontalAlignment: 1
   m_VerticalAlignment: 256
   m_textAlignment: 65535
   m_characterSpacing: 0
@@ -1817,7 +1823,7 @@ MonoBehaviour:
   m_VertexBufferAutoSizeReduction: 0
   m_useMaxVisibleDescender: 1
   m_pageToDisplay: 1
-  m_margin: {x: 0, y: 0, z: 1.88797, w: 0}
+  m_margin: {x: 99.98978, y: 13.952087, z: -53.92041, w: 0}
   m_isUsingLegacyAnimationComponent: 0
   m_isVolumetricText: 0
   m_hasFontAssetChanged: 0
@@ -2427,6 +2433,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::RoadPainter
   pathGenerator: {fileID: 35007555}
   roadMaterial: {fileID: 2100000, guid: 627052b6b38936b40bf7bb810ff42a5d, type: 2}
+  borderMaterial: {fileID: 0}
+  roadWidth: 1.4
+  borderWidth: 0.2
 --- !u!1001 &2033177381
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -2965,8 +2974,14 @@ MonoBehaviour:
   - {fileID: 919132149155446097, guid: 5d87384aba8dca54a85420eaee0b3760, type: 3}
   plotCount: 5
   graveHeight: 1.2
+  monumentChance: 0.3
+  monumentBases: []
+  monumentTops: []
+  maxLevels: 3
+  levelShrink: 0.85
   lanternModel: {fileID: 919132149155446097, guid: 2869fcd5ff470e64ab955e5fd472ff05, type: 3}
-  lanternEvery: 5
+  lanternSpacing: 8
+  lanternOffset: 1.4
   lanternHeight: 1.8
   lanternColor: {r: 1, g: 0.65, b: 0.3, a: 1}
   lanternFacingOffset: 0
@@ -2992,6 +3007,9 @@ MonoBehaviour:
   graveTint: {r: 0.85, g: 0.85, b: 0.8, a: 1}
   roadGap: 1.2
   maxTries: 400
+  obstacleScale: 0.5
+  obstacleSpots: []
+  obstacleRadii: []
 --- !u!1 &2089995854
 GameObject:
   m_ObjectHideFlags: 0

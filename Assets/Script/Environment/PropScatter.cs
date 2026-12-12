@@ -62,6 +62,11 @@ public class PropScatter : MonoBehaviour
     public float roadGap = 1.2f;              // props stay this far from the road
     public int maxTries = 400;
 
+    [Header("Champion blocking")]   // added (Jal)
+    public float obstacleScale = 0.5f;                                          // footprint size vs the model's width (trees are wider at the top)
+    [HideInInspector] public List<Vector3> obstacleSpots = new List<Vector3>(); // the champion can't walk through these
+    [HideInInspector] public List<float> obstacleRadii = new List<float>();
+
     bool built;
     float graveScale;
     List<Vector3> path;
@@ -307,6 +312,11 @@ public class PropScatter : MonoBehaviour
         foreach (Renderer rend in obj.GetComponentsInChildren<Renderer>())
             foreach (Material m in rend.materials)
                 m.color *= tint;
+        // added (Jal): remember this prop's footprint so the champion walks around it
+        Bounds b = obj.GetComponentInChildren<Renderer>().bounds;
+        foreach (Renderer rend in obj.GetComponentsInChildren<Renderer>()) b.Encapsulate(rend.bounds);
+        obstacleSpots.Add(pos);
+        obstacleRadii.Add(Mathf.Max(b.extents.x, b.extents.z) * obstacleScale);
 
         return obj;
     }
