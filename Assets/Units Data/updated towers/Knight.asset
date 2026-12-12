@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2b008c4b47af7e246b1ed798539448ec, type: 3}
   m_Name: Knight
   m_EditorClassIdentifier: Assembly-CSharp::UnitData
-  type: 0
+  type: 2
   unitName: KNIGHT
   unitModel: {fileID: 2378075860399809419, guid: 63e329f3f63a34fd6bc2b8c332e2b971, type: 3}
   damage: 18

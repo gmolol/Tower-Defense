@@ -63,6 +63,10 @@ public class TowerAttack : MonoBehaviour
     public TowerLevel Next => level + 1 < levels.Count ? levels[level + 1] : null;
     public string NextUpgradeLabel => Next == null ? "MAX" : $"{Next.name} ({Next.cost})";
 
+    [Header("Upgrade feedback")]
+    public GameObject levelUpEffect;      // burst on every upgrade
+    public GameObject shapeChangeEffect;  // bigger burst when the attack shape changes (optional)
+
     // Only placed towers act: not the phantom being placed, not the preview copy in the stat window
     bool IsLive => CompareTag("Towers") && transform.parent == null;
 
@@ -199,10 +203,16 @@ public class TowerAttack : MonoBehaviour
     {
         if (Next == null) return false;
         if (GameManager.Instance != null && !GameManager.Instance.TrySpendCoins(Next.cost)) return false;
-                
+
         spent += Next.cost;   // counts toward the sell refund
+        bool newShape = Next.shape != Current.shape;
         level++;
         ApplyLevel();
+
+        // feedback: a burst (bigger when the attack shape changes) and a flourish from the character
+        GameObject fx = newShape && shapeChangeEffect != null ? shapeChangeEffect : levelUpEffect;
+        if (fx != null) Destroy(Instantiate(fx, transform.position, Quaternion.identity), 2f);
+        GetComponent<TowerModel>()?.PlayAttack();
         return true;
     }
     
@@ -213,14 +223,20 @@ public class TowerAttack : MonoBehaviour
         Destroy(gameObject);
     }
 
-    // Writes the level's stats into UnitStat, so Bao's stat window shows the upgraded numbers
+    
+    // Writes the level's stats (plus the champion's tower boosts) into UnitStat
     void ApplyLevel()
     {
         level = Mathf.Clamp(level, 0, levels.Count - 1);
-        float champ = PlayerSelection.character != null ? PlayerSelection.character.towerDamageMultiplier : 1f;
-        stat.damage = baseDamage * Current.damageMultiplier * champ;   // champion damage boost
-        stat.range  = baseRange + Current.rangeBonus;
-        stat.spa    = baseSpa / Mathf.Max(Current.speedMultiplier, 0.01f);
+
+        CharacterData champ = PlayerSelection.character;
+        float dmgBoost   = champ != null ? champ.towerDamageMultiplier : 1f;
+        float speedBoost = champ != null ? champ.towerSpeedMultiplier : 1f;
+        float rangeBoost = champ != null ? champ.towerRangeBonus : 0f;
+
+        stat.damage = baseDamage * Current.damageMultiplier * dmgBoost;
+        stat.range  = baseRange + Current.rangeBonus + rangeBoost;
+        stat.spa    = baseSpa / Mathf.Max(Current.speedMultiplier * speedBoost, 0.01f);
         ResizeRangeDisc();
     }
 

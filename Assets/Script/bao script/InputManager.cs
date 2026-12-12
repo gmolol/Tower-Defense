@@ -75,6 +75,13 @@ public class InputManager : MonoBehaviour
     public bool following = true;     // F toggles between following the champion and the free camera
     public float followZoom = 8f;     // zoom used when the champion first appears (smaller = closer)
     Transform followed;               // remembers which champion we already zoomed in on
+
+
+    [Header("Range circle & placement")]   // added (Jal)
+    public float rangeLift = 0.2f;                                     // circle floats this far above the tower's feet (clears the road)
+    public Color rangeOkColor = new Color(0.7f, 0.4f, 1f, 0.3f);       // purple = you can place here
+    public Color rangeBadColor = new Color(1f, 0.25f, 0.25f, 0.3f);    // red = you can't
+    public float minTowerGap = 1f;                                     // towers can't be placed closer than this
     
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
@@ -362,9 +369,9 @@ public class InputManager : MonoBehaviour
 
     void initializeDisplay() 
     {
-        foreach (Transform child in display.transform) 
+        // changed (Jal): search everything inside the stat window, so objects can be nested in banners/frames
+        foreach (Transform child in display.GetComponentsInChildren<Transform>(true)) 
         {
-            
             if (child.name == "Name") { nameDisplay = child.gameObject; }
             if (child.name == "Display") { unitDisplay = child.gameObject; }
             if (child.name == "Stat") { statDisplay = child.gameObject; }
@@ -377,7 +384,7 @@ public class InputManager : MonoBehaviour
     // ===================================
     //      Unit placement helper
     // ===================================
-    // Places the selected unit where the player clicked, if it's on the play area and they can afford it
+    // Places the selected unit where the player clicked, if that spot suits its type and they can afford it
     void rayCastandPlace(int index)
     {
         // don't place a tower when clicking on UI (settings panel, stat window, etc.)
@@ -388,9 +395,8 @@ public class InputManager : MonoBehaviour
 
         if (Physics.Raycast(ray, out hit, 10000f, hitMask))
         {
-            //GameObject unit = hit.collider.gameObject;
-
-            if (hit.collider.gameObject.CompareTag("PlayableArea"))
+            // changed (Jal): Hill units go on hill tops, Ground on the floor, Hybrid on either; never on another tower
+            if (canPlaceHere(unitList[index].type, hit) && !spotTaken(hit.point))
             {
                 // pay for the unit; if there's a GameManager and they can't afford it, keep the phantom and stop
                 if (GameManager.Instance != null && !GameManager.Instance.TrySpendCoins(unitList[index].cost)) return;
@@ -408,13 +414,42 @@ public class InputManager : MonoBehaviour
             }
         }
     }
+
+    // Which ground each unit type may stand on (added by Jal)
+    bool canPlaceHere(UnitData.unitType type, RaycastHit hit)
+    {
+        bool onGround = hit.collider.CompareTag("PlayableArea");
+        bool onHill = hit.collider.CompareTag("Hill");
+
+        switch (type)
+        {
+            case UnitData.unitType.Hill:   return onHill;
+            case UnitData.unitType.Hybrid: return onHill || onGround;
+            default:                       return onGround;   // Ground and Farm
+        }
+    }
+
+    // Is a tower already standing here? (added by Jal)
+    bool spotTaken(Vector3 point)
+    {
+        foreach (GameObject t in GameObject.FindGameObjectsWithTag("Towers"))
+        {
+            if (t.transform.parent != null) continue;        // skip the stat-window preview copy
+            Vector3 d = t.transform.position - point; d.y = 0f;
+            if (d.magnitude < minTowerGap) return true;
+        }
+        return false;
+    }
     void createRange(Transform currUnit, float range, Vector3 yOff) 
     {
         GameObject rangeObj = GameObject.CreatePrimitive(PrimitiveType.Sphere);
         rangeObj.name = "range disc";
         Destroy(rangeObj.GetComponent<Collider>());
         rangeObj.transform.SetParent(currUnit, false);
-        rangeObj.transform.localPosition = new Vector3(0f, 0.02f, 0f) - yOff;
+
+        // changed (Jal): float just above the road so the path can't hide it
+        Vector3 feet = currUnit.position - yOff;
+        rangeObj.transform.position = feet + Vector3.up * rangeLift;
 
         Vector3 s = currUnit.lossyScale;
         rangeObj.transform.localScale = new Vector3(
@@ -422,9 +457,12 @@ public class InputManager : MonoBehaviour
             0.01f / s.y,
             range * 2f / s.z);
 
-        rangeObj.GetComponent<Renderer>().material = rangeMat;
+        Renderer r = rangeObj.GetComponent<Renderer>();
+        r.material = rangeMat;
+        r.material.color = rangeOkColor;                                      // added (Jal)
+        r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;   // added (Jal): no dark shadow under the circle
+        r.receiveShadows = false;
     }
-
     string unitInfoDebug(int a)
     {
         StringBuilder sb = new StringBuilder();
@@ -441,20 +479,23 @@ public class InputManager : MonoBehaviour
 
     void phantomToMouse() 
     {
+        if (currentUnit == DESELECTED) return;   // added (Jal): the phantom is being removed this frame
+
         Ray ray = cam.ScreenPointToRay(Mouse.current.position.ReadValue());
         RaycastHit hit;
         if (Physics.Raycast(ray, out hit, 10000f, hitMask))
         {
-            //GameObject unit = hit.collider.gameObject;
             if (!hit.collider.gameObject.CompareTag("Phantom"))
             {
                 Vector3 hitPos = hit.point;
                 Vector3 yOffset = new Vector3(0f, phantom.GetComponent<MeshRenderer>().bounds.size.y/2, 0f);
                 phantom.transform.position = hitPos + yOffset;
                 phantom.transform.GetChild(0).gameObject.SetActive(true);
+
+                // added (Jal): purple = can place here, red = can't (wrong ground, road, or another tower)
+                bool ok = canPlaceHere(unitList[currentUnit].type, hit) && !spotTaken(hit.point);
+                phantom.transform.GetChild(0).GetComponent<Renderer>().material.color = ok ? rangeOkColor : rangeBadColor;
             }
-
-
         }
     }
 

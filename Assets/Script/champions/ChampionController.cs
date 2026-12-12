@@ -33,8 +33,8 @@ public class ChampionController : MonoBehaviour
     {
         anim = GetComponentInChildren<Animator>();
         cam = Camera.main.transform;
-        props = FindFirstObjectByType<PropScatter>();
-        hills = FindFirstObjectByType<HillGenerator>();
+        props = FindAnyObjectByType<PropScatter>();
+        hills = FindAnyObjectByType<HillGenerator>();
 
         Vector3 p = transform.position;
         p.y = GroundHeight(p);

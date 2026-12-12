@@ -13,6 +13,7 @@ public class UIManager : MonoBehaviour
     public TMP_Text upgradeLabel;      // next upgrade's name and cost
     public TMP_Text targetLabel;       // current target mode
     public TMP_Text sellLabel;         // coins you get back for selling
+    public TMP_Text shapeLabel;        // added (Jal): "LV 2 · CONE" in the stat window
 
     // Added: keeps the window current while a tower is selected (after upgrades, target changes, coin changes)
     void Update()
@@ -26,16 +27,28 @@ public class UIManager : MonoBehaviour
         stats.GetChild(1).GetComponent<TMP_Text>().text = $"SPA: {s.spa:0.##}";
         stats.GetChild(2).GetComponent<TMP_Text>().text = $"RNG: {s.range:0.##}";
 
-        upgradeLabel.text = ta.Next == null ? "MAX" : $"{ta.Next.name}\n{ta.Next.cost}";
+        upgradeLabel.text = ta.Next == null ? "MAX" : $"{ta.Next.name.ToUpper()}\n${ta.Next.cost}";
+        if (shapeLabel != null) shapeLabel.text = ShapeText(ta);
         upgradeButton.interactable = ta.Next != null &&
             (GameManager.Instance == null || GameManager.Instance.coins >= ta.Next.cost);
         targetLabel.text = ta.mode.ToString().ToUpper();
         sellLabel.text = $"SELL +{ta.SellValue}";
     }
+    
+    
+    // "LV 2 · SINGLE", or when the next upgrade changes the attack: "LV 3 · SINGLE > CONE" (added by Jal)
+    static string ShapeText(TowerAttack ta)
+    {
+        string now = ta.Current.shape.ToString().ToUpper();
+        string text = $"LV {ta.level + 1} · {now}";
+        if (ta.Next != null && ta.Next.shape != ta.Current.shape)
+            text += $" <color=#FFD24A>> {ta.Next.shape.ToString().ToUpper()}</color>";
+        return text;
+    }
 
     // Close (X) button: hides the stat window and the selected tower's range circle
-    public void closeStatWindow() 
-    { 
+    public void closeStatWindow()
+    {
         inpMng.closeRangeLast();
         statWindow.SetActive(false);
     }
