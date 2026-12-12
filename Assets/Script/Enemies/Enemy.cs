@@ -7,7 +7,7 @@ using System.Linq.Expressions;
 // Enemy: goes on every enemy prefab
 // Copies stats from an EnemyData card, walks the path
 // from PathGenerator.GetWorldPath(), takes damage, and dies
-// Towers will call takeDamage() once they can attack
+// Towers call takeDamage() when they hit
 // =========================================================
 
 public class Enemy : MonoBehaviour
@@ -41,9 +41,9 @@ public class Enemy : MonoBehaviour
         damageToBase = ed.damageToBase;
         reward = ed.reward;
         isFlying = ed.isFlying;                                  // added
-        armor = ed.armor;                                        
+        armor = ed.armor;
         shield = ed.shield * healthMultiplier;                   // shield grows with waves too
-        rageSpeedBonus = ed.rageSpeedBonus;              
+        rageSpeedBonus = ed.rageSpeedBonus;
         maxHealth = health;                                      // full health after wave scaling
 
         waypoints = new List<Vector3>(path);                     // added: own copy of the path
@@ -68,7 +68,7 @@ public class Enemy : MonoBehaviour
         // move towards the next point
         Vector3 target = waypoints[targetIndex];
         Vector3 before = transform.position;                                          // added
-                // berserk: lower health = faster (0 bonus = normal enemies unaffected)
+        // berserk: lower health = faster (0 bonus = normal enemies unaffected)
         float rage = 1f + rageSpeedBonus * (1f - health / maxHealth);
         transform.position = Vector3.MoveTowards(transform.position, target, speed * rage * Time.deltaTime);
         distanceTravelled += Vector3.Distance(before, transform.position);            // added
@@ -85,10 +85,13 @@ public class Enemy : MonoBehaviour
     {
         if (dead) return;              // already dying, ignore extra hits
 
-        // ===== armor: blocks a flat amount, but every hit does at least 1 ===== 
+        // ===== armor: blocks a flat amount, but every hit does at least 1 =====
         amount = Mathf.Max(amount - armor, 1f);
 
-        // ===== shield: soaks damage before health ===== 
+        float hitSize = amount;        // damage after armor = the number we show
+        bool hitShield = shield > 0;   // is the shield soaking this hit?
+
+        // ===== shield: soaks damage before health =====
         if (shield > 0)
         {
             float blocked = Mathf.Min(shield, amount);   // can't block more than the shield has
@@ -103,6 +106,8 @@ public class Enemy : MonoBehaviour
             }
         }
 
+        showDamage(hitSize, hitShield);    // floating damage number
+
         health -= amount;
         if (health <= 0)
         {
@@ -111,9 +116,39 @@ public class Enemy : MonoBehaviour
         }
     }
 
+    // ===== small number pops off the ghost's body when it's hit, then falls =====
+    void showDamage(float dmg, bool onShield)
+    {
+        if (GameManager.Instance == null) return;     // no numbers in the menu diorama
+
+        // start at the middle of the body (below the health bar and the coin pop)
+        float middle = (transform.position.y + getTop()) / 2f;
+        Vector3 at = new Vector3(transform.position.x, middle, transform.position.z);
+
+        // fly out to a random side and a bit up, then gravity pulls it down
+        Vector3 kick = new Vector3(Random.Range(-1.5f, 1.5f), 2.5f, 0f);
+
+        Color c = onShield ? new Color(0.5f, 0.8f, 1f) : Color.white;   // blue = shield hit, white = health hit
+        FloatingText.spawn(Mathf.RoundToInt(dmg).ToString(), at, c, 2.5f, kick, -9f, 0.4f);
+    }
+
+    // ===== height of the top of this ghost (they're all different sizes) =====
+    float getTop()
+    {
+        Renderer r = GetComponentInChildren<Renderer>();
+        return (r != null) ? r.bounds.max.y : transform.position.y + 1.5f;
+    }
+
     void die()
     {
-        GameManager.Instance?.enemyCoinDrop(reward);     // added: give the player coins (skipped in the menu, which has no GameManager)
+        if (GameManager.Instance != null)         // skipped in the menu, which has no GameManager
+        {
+            GameManager.Instance.enemyCoinDrop(reward);     // added: give the player coins
+
+            // coin pop: gold "+reward" rises slowly and straight up from above the ghost
+            Vector3 popAt = new Vector3(transform.position.x, getTop() + 0.3f, transform.position.z);
+            FloatingText.spawn($"+{reward}", popAt, new Color(1f, 0.85f, 0.2f), 5f, Vector3.up * 1.2f, 0f, 1.2f);
+        }
         Debug.Log(enemyName + " died");
         Destroy(gameObject);
     }
