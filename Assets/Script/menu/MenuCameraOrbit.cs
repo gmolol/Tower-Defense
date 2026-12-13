@@ -47,10 +47,11 @@ public class MenuCameraOrbit : MonoBehaviour
 
     void LateUpdate()
     {
-        if (path == null)                 // wait for Bao's PathGenerator to build the road
+        if (path == null || path.Count < 2)   // wait for Bao's PathGenerator to build the road (also recovers after a recompile)
         {
             if (pathGenerator.path.Count < 2) return;
             path = pathGenerator.GetWorldPath();
+            pathLength = 0f;
             for (int i = 0; i < path.Count - 1; i++) pathLength += Vector3.Distance(path[i], path[i + 1]);
             shot = Shot.RiftOrbit;            // always open on the rift
             shotTime = 0f;

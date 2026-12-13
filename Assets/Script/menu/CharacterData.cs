@@ -21,27 +21,30 @@ public class CharacterData : ScriptableObject
     public float towerRangeBonus = 0f;         // added to every tower's range
 
     // One line per boost, shown on the champion card
+       // One line per boost, shown on the champion card: green = helps, red = drawback
     public string PerkText
     {
         get
         {
             var sb = new System.Text.StringBuilder();
-            if (bonusStartingCoins != 0) sb.AppendLine($"{bonusStartingCoins:+#;-#} starting coins");
-            if (bonusBaseHealth != 0) sb.AppendLine($"{bonusBaseHealth:+#;-#} base health");
-            if (bonusCoinsPerWave != 0) sb.AppendLine($"{bonusCoinsPerWave:+#;-#} coins per wave");
-            if (bonusCoinsPerKill != 0) sb.AppendLine($"{bonusCoinsPerKill:+#;-#} coins per kill");
-            Percent(sb, towerDamageMultiplier, "tower damage");
-            Percent(sb, towerSpeedMultiplier, "tower attack speed");
-            if (towerRangeBonus != 0f) sb.AppendLine($"{towerRangeBonus:+0.#;-0.#} tower range");
+            Line(sb, bonusStartingCoins, "starting coins");
+            Line(sb, bonusBaseHealth, "base health");
+            Line(sb, bonusCoinsPerWave, "coins per wave");
+            Line(sb, bonusCoinsPerKill, "coins per kill");
+            Line(sb, Mathf.RoundToInt((towerDamageMultiplier - 1f) * 100f), "tower damage", "%");
+            Line(sb, Mathf.RoundToInt((towerSpeedMultiplier - 1f) * 100f), "tower attack speed", "%");
+            if (towerRangeBonus != 0f)
+                sb.AppendLine(Colored(towerRangeBonus > 0f, $"{towerRangeBonus:+0.#;-0.#} tower range"));
             return sb.ToString().TrimEnd();
         }
     }
 
-    static void Percent(System.Text.StringBuilder sb, float multiplier, string label)
+    static void Line(System.Text.StringBuilder sb, int value, string label, string unit = "")
     {
-        int p = Mathf.RoundToInt((multiplier - 1f) * 100f);
-        if (p != 0) sb.AppendLine($"{p:+#;-#}% {label}");
+        if (value != 0) sb.AppendLine(Colored(value > 0, $"{value:+#;-#}{unit} {label}"));
     }
+
+    static string Colored(bool good, string text) => $"<color={(good ? "#2E7D32" : "#C0392B")}>{text}</color>";
 
     // Saved under the asset's file name, so don't rename the asset once players have unlocks
     string SaveKey => "Unlocked_" + name;

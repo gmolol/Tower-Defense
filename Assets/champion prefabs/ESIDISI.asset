@@ -13,12 +13,11 @@ MonoBehaviour:
   m_Name: ESIDISI
   m_EditorClassIdentifier: Assembly-CSharp::CharacterData
   displayName: ESIDISI
-  description: 'a sir!
-
+  description: 'gets pretty heated
 
 '
   portrait: {fileID: 0}
-  prefab: {fileID: 0}
+  prefab: {fileID: 415669401552112556, guid: 8b01382a7e70c44ce8c372c8d99d24ea, type: 3}
   unlockCost: 0
   bonusStartingCoins: 50
   bonusBaseHealth: 10

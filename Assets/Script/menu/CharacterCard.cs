@@ -7,12 +7,16 @@ using TMPro;
 public class CharacterCard : MonoBehaviour
 {
     public Image portrait;
+    public RawImage livePortrait;    // animated 3D portrait (ChampionPortraits fills it)
     public TMP_Text nameText;
     public TMP_Text descriptionText;
     public Button pickButton;
     public TMP_Text pickLabel;
     public GameObject lockIcon;                                  // optional
     public Color lockedTint = new Color(0.15f, 0.15f, 0.15f);    // dark silhouette while locked
+    [Range(40, 100)] public int perkSize = 70;   // perk lines as a % of the description's font size
+    [Range(50, 150)] public int perkLineHeight = 90;   // space between perk lines (100 = normal, lower = tighter)
+    [Range(0, 100)] public int perkGap = 40;            // space between the description and the perks
 
     CharacterData data;
 
@@ -22,7 +26,9 @@ public class CharacterCard : MonoBehaviour
         portrait.sprite = c.portrait;
         portrait.enabled = c.portrait != null; // hides the empty white box until there's art
         nameText.text = c.displayName;
-        descriptionText.text = string.IsNullOrEmpty(c.description) ? c.PerkText : c.description + "\n" + c.PerkText;
+        descriptionText.text = c.description
+            + $"\n<size={perkGap}%> </size>\n"                                               // small gap before the perks
+            + $"<size={perkSize}%><line-height={perkLineHeight}%>{c.PerkText}</line-height></size>";
     }
 
     public void Refresh(bool picked)
@@ -31,6 +37,7 @@ public class CharacterCard : MonoBehaviour
         bool unlocked = data.IsUnlocked;
 
         portrait.color = unlocked ? Color.white : lockedTint;
+        if (livePortrait != null) livePortrait.color = unlocked ? Color.white : lockedTint;
         if (lockIcon != null) lockIcon.SetActive(!unlocked);
 
         if (!unlocked) pickLabel.text = data.unlockCost == 0 ? "UNLOCK FREE" : "BUY " + data.unlockCost;

@@ -185,6 +185,8 @@ MonoBehaviour:
   firePointHeight: 1.2
   faceTarget: 1
   sellRefund: 0.6
+  levelUpEffect: {fileID: 8413614531976680955, guid: f6bdf347811474651a5b05342041ce9d, type: 3}
+  shapeChangeEffect: {fileID: 463813795730008581, guid: a7cf915f51dd24da3a222d826d005afa, type: 3}
 --- !u!114 &6546630330249169775
 MonoBehaviour:
   m_ObjectHideFlags: 0

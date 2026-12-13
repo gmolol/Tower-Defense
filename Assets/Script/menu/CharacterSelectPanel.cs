@@ -78,7 +78,7 @@ public class CharacterSelectPanel : MonoBehaviour
 
     void RefreshCoins()
     {
-        if (coinsText != null) coinsText.text = "SHARDS: " + Wallet.Coins;
+        if (coinsText != null) coinsText.text = Wallet.Coins.ToString();
     }
 
     // Testing helpers: in Play mode, click the ⋮ on this component in the Inspector
