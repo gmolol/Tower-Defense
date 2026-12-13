@@ -15,12 +15,12 @@ public class HandManager : MonoBehaviour
     public TMP_Text rollCost;
 
     public int costStart = 50;
+
+    public GameObject costbar;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
         rollCost.text = "Cost: " + costStart.ToString();
-
-
 
     }
 
@@ -64,6 +64,7 @@ public class HandManager : MonoBehaviour
             if (ud != null)
             {
                 Hotbar.transform.GetChild(count).GetChild(0).GetComponent<TMP_Text>().text = ud.name;
+                costbar.transform.GetChild(count).GetComponent<TMP_Text>().text = ud.cost.ToString();
             }
             count += 1;
         }
@@ -84,6 +85,10 @@ public class HandManager : MonoBehaviour
         foreach (Transform t in Hotbar.transform)
         {
             t.GetChild(0).GetComponent<TMP_Text>().text = "";
+        }
+        foreach (Transform t in costbar.transform) 
+        {
+            t.GetComponent<TMP_Text>().text = "";
         }
     }
 }
