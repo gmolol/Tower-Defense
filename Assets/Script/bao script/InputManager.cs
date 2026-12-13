@@ -94,7 +94,7 @@ public class InputManager : MonoBehaviour
         pitch = e.x;
         yaw = targetYaw = e.y;
 
-        unitList = unitObject.unit_list;
+        unitList = handManager.unitList;
 
 
         initializeDisplay();
@@ -411,6 +411,8 @@ public class InputManager : MonoBehaviour
                 tower.transform.GetChild(0).gameObject.SetActive(false);
                 currentUnit = DESELECTED;
                 Destroy(phantom);
+
+                handManager.removeInvUnit(index);
             }
         }
     }
@@ -529,5 +531,10 @@ public class InputManager : MonoBehaviour
     {
         if (lastSelected == null) return;   // added (Jal): nothing selected (e.g. the tower was just sold)
         lastSelected.transform.GetChild(0).gameObject.SetActive(false);
+    }
+
+    public void updList()
+    {
+        unitList = handManager.unitList;
     }
 }
