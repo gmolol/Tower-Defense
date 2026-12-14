@@ -46,6 +46,9 @@ public class InputManager : MonoBehaviour
     GameObject typeDisplay;
     public GameObject previewArea;
     GameObject prevUnit;
+    public int lastPress = -1;
+
+    public Transform cardBar;
 
     [Header("Unit")]
     // keyboard stuff
@@ -82,6 +85,8 @@ public class InputManager : MonoBehaviour
     public Color rangeOkColor = new Color(0.7f, 0.4f, 1f, 0.3f);       // purple = you can place here
     public Color rangeBadColor = new Color(1f, 0.25f, 0.25f, 0.3f);    // red = you can't
     public float minTowerGap = 1f;                                     // towers can't be placed closer than this
+
+    
     
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
@@ -413,6 +418,7 @@ public class InputManager : MonoBehaviour
                 Destroy(phantom);
 
                 handManager.removeInvUnit(index);
+                cardBar.GetChild(lastPress).GetComponent<Hover>().endRoutine();
             }
         }
     }
@@ -509,7 +515,7 @@ public class InputManager : MonoBehaviour
         {
             if (Keyboard.current[digits[i]].wasPressedThisFrame) 
             {
-                if (currentUnit == i) { currentUnit = DESELECTED; Destroy(phantom); return true;  }
+                if (currentUnit == i) { currentUnit = DESELECTED; Destroy(phantom); cardBar.GetChild(i).GetComponent<Hover>().endRoutine(); lastPress = -1; return true;  }
                 if (phantom) { Destroy(phantom); }
                 
                 currentUnit = i;
@@ -517,9 +523,13 @@ public class InputManager : MonoBehaviour
                 phantom = Instantiate(unitList[i].unitModel);
                 Vector3 yOffset = new Vector3(0f, phantom.GetComponent<MeshRenderer>().bounds.size.y / 2, 0f);
                 createRange(phantom.transform, unitList[i].range, yOffset);
-                
 
-
+                if (lastPress != i && lastPress != -1) 
+                {
+                    cardBar.GetChild(lastPress).GetComponent<Hover>().endRoutine();
+                }
+                cardBar.GetChild(i).GetComponent<Hover>().startRoutine();
+                lastPress = i;
                 return true;
             }
         }
