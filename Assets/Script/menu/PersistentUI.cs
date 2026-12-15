@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.Audio;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
@@ -13,7 +14,7 @@ public class PersistentUI : MonoBehaviour
     public GameObject characterPanel;
     public GameObject menu;
     public SettingsPanel settings;
-
+    //[SerializeField] AudioMixer mixer;
     float prevTimeScale = 1f;
 
     // Spawns the prefab from Resources before any scene loads, so it exists in every scene
@@ -27,6 +28,7 @@ public class PersistentUI : MonoBehaviour
 
     void Awake()
     {
+        //mixer = Resources.Load<AudioMixer>("MainMixer");
         if (Instance != null && Instance != this) { Destroy(gameObject); return; }
         Instance = this;
         DontDestroyOnLoad(gameObject);
@@ -85,5 +87,10 @@ public class PersistentUI : MonoBehaviour
         Time.timeScale = prevTimeScale; // restores 2x speed etc., not just 1
     }
 
+    public void changeAudio(float sliderVal) 
+    {
+        AudioListener.volume = sliderVal;      // 0 to 1
+        PlayerPrefs.SetFloat("volume", sliderVal);
+    }
     bool AnyOpen() => settingsPanel.activeSelf || characterPanel.activeSelf || menu.activeSelf;
 }

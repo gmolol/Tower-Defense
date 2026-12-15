@@ -70,6 +70,7 @@ public class TowerAttack : MonoBehaviour
     // Only placed towers act: not the phantom being placed, not the preview copy in the stat window
     bool IsLive => CompareTag("Towers") && transform.parent == null;
 
+    private AudioSource audioSource;
     void Awake() => stat = GetComponent<UnitStat>();
 
     void Start()
@@ -79,6 +80,7 @@ public class TowerAttack : MonoBehaviour
         baseRange = stat.range;
         baseSpa = stat.spa;
         if (IsLive) { spent = stat.cost; ApplyLevel(); }
+        audioSource = GetComponent<AudioSource>();
     }
 
     void Update()
@@ -137,6 +139,7 @@ public class TowerAttack : MonoBehaviour
     // ===================================
     void Attack(Enemy target)
     {
+        audioSource.PlayOneShot(stat.ac);
         Vector3 origin = transform.position + Vector3.up * firePointHeight;
         Vector3 dir = Flat(target.transform.position - transform.position).normalized;
         Quaternion face = dir == Vector3.zero ? transform.rotation : Quaternion.LookRotation(dir);

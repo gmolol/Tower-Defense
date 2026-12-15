@@ -31,8 +31,10 @@ public class UnitData : ScriptableObject
 
     [Header("Cost")]                // added
     public int cost = 50;           // added: coins needed to place this unit
-    
+
     //public string unitType;
 
+    [Header("Sound")]
+    public AudioClip sfx;
     //TODO: UPGRADES COST, STAT CHANGES(through classes and hashmap), UPDATE VISUAL
 }

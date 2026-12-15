@@ -22,6 +22,7 @@ public class Hover : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
     {
         if (isup) { return; }
         if (keyPress) { return; }
+        if (Time.timeScale <= 0) { return; }
         curr = transform.position += offset;
         isup = true;
         StartCoroutine(TweenPosition(start, curr, 0.2f));
@@ -30,6 +31,7 @@ public class Hover : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
     public void OnPointerExit(PointerEventData eventData) 
     {
         if (keyPress) { return; }
+        if (Time.timeScale <= 0) { return; }
         StartCoroutine(TweenPosition(curr, start, 0.2f));
         isup = false;
     }
@@ -37,6 +39,7 @@ public class Hover : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
     public void startRoutine() 
     {
         if (isup) { return; }
+        if (Time.timeScale <= 0) { return; }
         curr = transform.position += offset;
         isup = true;
         keyPress = true;
@@ -45,7 +48,7 @@ public class Hover : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
 
     public void endRoutine()
     {
-        
+        if (Time.timeScale <= 0) { return; }
         StartCoroutine(TweenPosition(curr, start, 0.2f));
         isup = false;
         keyPress = false;

@@ -37,6 +37,10 @@ public class HandManager : MonoBehaviour
     public void rand_n_addUnit()
     {
 
+        if (Time.timeScale <= 0) 
+        {
+            return;
+        }
         // If have 5 unit in hand return
         if (unitList.Count > 4)
         {
@@ -71,7 +75,7 @@ public class HandManager : MonoBehaviour
                 //costbar.transform.GetChild(count).GetComponent<TMP_Text>().text = ud.cost.ToString();
                 cardbar.GetChild(count).GetChild(1).GetChild(0).GetComponent<TMP_Text>().text = ud.name;
                 cardbar.GetChild(count).GetChild(2).GetChild(0).GetComponent<TMP_Text>().text = ud.cost.ToString();
-
+                
                 GameObject obj = Instantiate(ud.unitModel, cardPreview.GetChild(count).GetChild(1).position, Quaternion.identity);
                 obj.layer = 7;
                 obj.transform.parent = cardPreview.GetChild(count).GetChild(1);
