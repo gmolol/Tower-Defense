@@ -34,6 +34,13 @@ public class GameManager : MonoBehaviour
 
     bool runEnded;   // stops the run ending twice
 
+
+
+    [Header("Audio")]
+    public AudioClip hurt;
+    public AudioSource aus;
+    public AudioSource ausbg;
+    public AudioClip musik;
     void Awake() => Instance = this;
     void OnDestroy() { if (Instance == this) Instance = null; }   // clear it when leaving the scene
 
@@ -41,6 +48,7 @@ public class GameManager : MonoBehaviour
     {
         // added: apply the picked champion's boosts
         CharacterData champ = PlayerSelection.character;
+        aus = GetComponent<AudioSource>();
         if (champ != null)
         {
             startingCoins += champ.bonusStartingCoins;
@@ -50,6 +58,8 @@ public class GameManager : MonoBehaviour
         baseHealth = maxBaseHealth;
         startingCoin();
         UpdateHUD();
+
+        ausbg.PlayOneShot(musik);
     }
 
     // ===================================
@@ -109,6 +119,8 @@ public class GameManager : MonoBehaviour
     public void damageBase(int amount)
     {
         if (runEnded) return;
+
+        aus.PlayOneShot(hurt);
         baseHealth = Mathf.Max(baseHealth - amount, 0);
         UpdateHUD();
         if (baseHealth == 0) endRun();

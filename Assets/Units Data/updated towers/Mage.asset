@@ -20,3 +20,4 @@ MonoBehaviour:
   spa: 1
   placement: 0
   cost: 200
+  sfx: {fileID: 8300000, guid: aee80e4dc57b74a4a9780e53cc982df8, type: 3}
