@@ -5572,7 +5572,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: '! Low Health Warnings !'
+  m_text: '! Low Health Warning !'
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 9a0dadbafee220a42895b4aca82820bd, type: 2}
   m_sharedMaterial: {fileID: -4322281840905892956, guid: 9a0dadbafee220a42895b4aca82820bd, type: 2}
@@ -6992,6 +6992,12 @@ MonoBehaviour:
   maxSpeedMultiplier: 1.5
   bossData: {fileID: 11400000, guid: 0eb78a236445b2f4086d6d9147040781, type: 2}
   bossEvery: 10
+  eliteChance: 0.1
+  eliteFromWave: 3
+  eliteHealth: 2.5
+  eliteReward: 3
+  eliteSize: 1.25
+  eliteColor: {r: 1, g: 0.8, b: 0.2, a: 1}
   waitBeforeFirstWave: 1
   waitEveryWave: 0
   startButton: {fileID: 0}
@@ -7000,6 +7006,8 @@ MonoBehaviour:
   popupFont: {fileID: 11400000, guid: 9a0dadbafee220a42895b4aca82820bd, type: 2}
   soulEffect: {fileID: 1982213790227134372, guid: d66ed17bd0986394c991a58dce4de524, type: 3}
   waveText: {fileID: 1178237582}
+  previewGap: -6
+  previewSize: 0.8
   currentWave: 0
   enemiesLeftToSpawn: 0
   enemiesAlive: 0
@@ -15319,6 +15327,7 @@ MonoBehaviour:
   coinText: {fileID: 1087773287}
   maxBaseHealth: 20
   baseHealthText: {fileID: 1387951766}
+  lowHealthAt: 5
   shardsPerWave: 5
   summaryScreen: {fileID: 1143089918}
   wavesToWin: 0

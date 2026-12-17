@@ -15,6 +15,13 @@ using TMPro;
 // boss: every "bossEvery" waves, 1 boss is added and spawned last
 // start: waits for the player (Space / Start button) before wave 1
 // new ghosts: the first time a type appears, the info panel explains it
+// wave cleared: a "WAVE N CLEARED" banner shows the bonus coins (Gmo)
+// next-wave preview: during the break, a small line under the wave banner says
+//   "Press SPACE to start" and how many ghosts / which new type are coming (Gmo)
+// new ghost types are guaranteed to spawn at least once in their first wave (Gmo)
+// elite ghosts: a small chance any ghost spawns bigger, tougher, worth more coins, with a gold glow (Gmo)
+//   the first elite of the game shows an "ELITE GHOST!" banner explaining it (Gmo)
+//   a type's first appearance is never elite, so the info panel always shows normal stats (Gmo)
 // =====================================================
 
 public class WaveSpawner : MonoBehaviour
@@ -41,6 +48,15 @@ public class WaveSpawner : MonoBehaviour
     public EnemyData bossData;              // boss card (do not put inside Enemy Types)
     public int bossEvery = 10;
 
+    [Header("Elite Ghosts")]                // (Gmo)
+    [Range(0f, 1f)]
+    public float eliteChance = 0.1f;        // 10% of ghosts are elite
+    public int eliteFromWave = 3;           // no elites before this wave
+    public float eliteHealth = 2.5f;        // x2.5 health (and shield)
+    public int eliteReward = 3;             // x3 coins
+    public float eliteSize = 1.25f;         // 25% bigger
+    public Color eliteColor = new Color(1f, 0.8f, 0.2f);   // gold
+
     [Header("Wave Start")]
     public bool waitBeforeFirstWave = true; // let the player build towers before wave 1
     public bool waitEveryWave = false;      // Bloons style: the player starts every wave themselves
@@ -54,6 +70,9 @@ public class WaveSpawner : MonoBehaviour
 
     [Header("UI")]
     public TMP_Text waveText;               // HUD text: "Wave 5" / "BOSS WAVE 10!" / "Wave 6 in 3"
+    public float previewGap = -6f;          // how far below the wave banner the preview sits (Gmo)
+    [Range(0.3f, 1.2f)]
+    public float previewSize = 0.8f;        // preview font size, as a fraction of the banner's (Gmo)
 
     [Header("Wave Info (just for checking)")]
     public int currentWave = 0;
@@ -67,11 +86,15 @@ public class WaveSpawner : MonoBehaviour
     bool waitingForPlayer = false;          // true = break doesn't end until the player presses start
     bool bossPending = false;               // true = this wave still has a boss to send
     HashSet<EnemyData> seenTypes = new HashSet<EnemyData>();   // ghost types already introduced this game
+    List<EnemyData> mustSpawn = new List<EnemyData>();         // new types this wave, sent out first (Gmo)
+    TextMeshProUGUI previewText;                               // small text under the banner, made in code (Gmo)
+    bool eliteShown = false;                                   // has the "ELITE GHOST!" banner been shown yet (Gmo)
 
     void Start()
     {
         FloatingText.font = popupFont;      // every floating text uses this font
         Enemy.soulEffect = soulEffect;      // every ghost uses this when it's banished
+        makePreviewText();                  // (Gmo)
     }
 
     void Update()
@@ -109,6 +132,14 @@ public class WaveSpawner : MonoBehaviour
             {
                 Debug.Log($"Wave {currentWave} cleared!");
                 GameManager.Instance?.coinPerWave(currentWave);   // added: wave reward coins (and victory check)
+
+                // "WAVE 5 CLEARED" banner slams in and fades out (Gmo)
+                if (GameManager.Instance != null)                  // not in the menu diorama
+                {
+                    bool bossWave = bossData != null && currentWave % bossEvery == 0;
+                    string title = bossWave ? $"BOSS WAVE {currentWave} CLEARED!" : $"WAVE {currentWave} CLEARED";
+                    WaveBanner.show(title, $"+{GameManager.Instance.coinsPerWave} coins", popupFont, bossWave);
+                }
             }
             onBreak = true;
             timer = timeBetweenWaves;
@@ -131,12 +162,24 @@ public class WaveSpawner : MonoBehaviour
         // only show the start button during a break
         if (startButton != null) startButton.SetActive(onBreak);
 
-        // HUD text during the break
+        // HUD text during the break (Gmo):
+        //   banner:        "Wave 4"  or  "Wave 4 in 3"   (short, so it fits inside the red banner)
+        //   under banner:  "Press SPACE to start" + "8 ghosts  -  NEW: Axe Ghost"
         if (onBreak && waveText != null)
         {
             waveText.text = waitingForPlayer
-                ? $"Press SPACE to start\nWave {currentWave + 1}"
+                ? $"Wave {currentWave + 1}"
                 : $"Wave {currentWave + 1} in {Mathf.CeilToInt(timer)}";
+        }
+        if (previewText != null)
+        {
+            previewText.gameObject.SetActive(onBreak);      // only shown during the break
+            if (onBreak)
+            {
+                previewText.fontSize = waveText.fontSize * previewSize;   // live, so you can tune it in Play mode
+                string press = waitingForPlayer ? "Press SPACE to start\n" : "";
+                previewText.text = press + getPreview(currentWave + 1);
+            }
         }
 
         // TEST: press K to deal 5 damage to every enemy
@@ -168,6 +211,13 @@ public class WaveSpawner : MonoBehaviour
         healthMultiplier = getHealthMultiplier(currentWave);
         speedMultiplier = getSpeedMultiplier(currentWave);
         timer = 0f;     // first enemy spawns right away
+
+        // new ghost types this wave: send each one out at least once (Gmo)
+        mustSpawn.Clear();
+        foreach (EnemyData ed in enemyTypes)
+        {
+            if (ed.firstWave == currentWave) mustSpawn.Add(ed);
+        }
 
         // boss wave: add 1 extra enemy (boss), spawns last
         if (bossData != null && currentWave % bossEvery == 0)
@@ -205,10 +255,67 @@ public class WaveSpawner : MonoBehaviour
 
 
 
+    // Next-wave preview (Gmo)
+    // builds a small text in code and hangs it just under the wave banner,
+    // so nothing has to be added to MainScene
+    void makePreviewText()
+    {
+        if (waveText == null) return;
+
+        GameObject obj = new GameObject("WavePreview");
+        obj.transform.SetParent(waveText.transform, false);     // moves with the banner text
+        TextMeshProUGUI t = obj.AddComponent<TextMeshProUGUI>();
+        t.font = waveText.font;                                  // same font as the banner
+        t.fontSize = waveText.fontSize * previewSize;            // size set in the Inspector
+        t.alignment = TextAlignmentOptions.Top;
+        t.textWrappingMode = TextWrappingModes.NoWrap;
+        t.raycastTarget = false;                                 // clicks go through it
+        t.color = Color.white;
+        t.outlineWidth = 0.2f;                                   // dark outline so it reads over the map
+        t.outlineColor = new Color32(30, 15, 40, 255);
+
+        // pin its top edge to the bottom edge of the banner text
+        RectTransform r = t.rectTransform;
+        r.anchorMin = r.anchorMax = new Vector2(0.5f, 0f);       // bottom-middle of the banner
+        r.pivot = new Vector2(0.5f, 1f);                         // our top-middle
+        r.anchoredPosition = new Vector2(0f, previewGap);
+        r.sizeDelta = new Vector2(900f, 120f);
+
+        previewText = t;
+    }
+
+    // the preview line, e.g. "7 ghosts  -  NEW: Axe Ghost"
+    // uses the same math as startWave(), so the numbers always match what actually spawns
+    string getPreview(int wave)
+    {
+        bool boss = bossData != null && wave % bossEvery == 0;
+        int count = getEnemyCount(wave) + (boss ? 1 : 0);
+
+        string line = $"{count} ghosts";
+
+        // ghost types that show up for the first time next wave
+        foreach (EnemyData ed in enemyTypes)
+        {
+            if (ed.firstWave == wave) line += $"  -  NEW: {ed.enemyName}";
+        }
+
+        if (boss) line += "  -  <color=#FF5A50>BOSS INCOMING</color>";   // red
+
+        return line;
+    }
+
     // Spawn Helper
     // pick a random enemy type that is allowed this wave (checks firstWave on the card)
     EnemyData pickEnemy()
     {
+        // new types go first so the preview's promise comes true (Gmo)
+        if (mustSpawn.Count > 0)
+        {
+            EnemyData first = mustSpawn[0];
+            mustSpawn.RemoveAt(0);
+            return first;
+        }
+
         List<EnemyData> allowed = new List<EnemyData>();
         foreach (EnemyData ed in enemyTypes)
         {
@@ -240,8 +347,40 @@ public class WaveSpawner : MonoBehaviour
         List<Vector3> path = pathGenerator.GetWorldPath();
         GameObject enemy = Instantiate(ed.enemyModel, path[0], Quaternion.identity);
         Enemy e = enemy.GetComponent<Enemy>();
-        e.initializeEnemy(ed, path, healthMultiplier);
+
+        // elite roll (Gmo): never the boss, never before eliteFromWave,
+        // and never a type's first appearance (the info panel should show its normal stats)
+        bool elite = ed.type != EnemyData.enemyType.Boss
+                     && currentWave >= eliteFromWave
+                     && seenTypes.Contains(ed)
+                     && Random.value < eliteChance;
+
+        // elites get extra health through the same multiplier the waves use,
+        // so the health bar, shield and rage all treat it as their normal full health
+        float hp = elite ? healthMultiplier * eliteHealth : healthMultiplier;
+        e.initializeEnemy(ed, path, hp);
         e.speed *= speedMultiplier;     // speed scaling (done here so Enemy.cs doesn't need change)
+
+        if (elite)
+        {
+            e.reward *= eliteReward;                              // more coins (the gold pop shows it)
+            e.enemyName = "Elite " + e.enemyName;
+            enemy.transform.localScale *= eliteSize;              // bigger (before HitFlash remembers its size)
+
+            // reuse the boss marker, but gold and smaller: "ELITE" label + glowing light
+            BossMarker glow = enemy.AddComponent<BossMarker>();
+            glow.labelText = "ELITE";
+            glow.bossColor = eliteColor;
+            glow.labelSize = 4f;
+            glow.labelFont = bossFont;
+
+            // first elite of the game: explain it once (Gmo)
+            if (!eliteShown && GameManager.Instance != null)
+            {
+                eliteShown = true;
+                WaveBanner.show("ELITE GHOST!", $"{eliteHealth}x health  -  {eliteReward}x coins", popupFont, false);
+            }
+        }
 
         // give every wave enemy a health bar
         if (enemy.GetComponent<EnemyHealthBar>() == null)

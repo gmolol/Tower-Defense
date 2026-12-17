@@ -14,6 +14,7 @@ public class GameManager : MonoBehaviour
     [Header("Base")]
     public int maxBaseHealth = 20;
     public TMP_Text baseHealthText;       // HUD text
+    public int lowHealthAt = 4;           // warning shows at this health or lower (Gmo)
 
     [Header("Shards (permanent, saved in Wallet)")]
     public int shardsPerWave = 5;         // shards earned per wave cleared
@@ -110,7 +111,7 @@ public class GameManager : MonoBehaviour
     {
         if (runEnded) return;
         runEnded = true;
-        healthWarn.SetActive(false);
+        if (healthWarn != null) healthWarn.SetActive(false);
         StopAllCoroutines();
         int shards = rewardCalc() + (won ? victoryBonusShards : 0);
         Wallet.Add(shards);
@@ -126,20 +127,26 @@ public class GameManager : MonoBehaviour
     public void damageBase(int amount)
     {
         if (runEnded) return;
-        CamShake.Instance.Shake(0.25f, 0.15f);
+        if (CamShake.Instance != null) CamShake.Instance.Shake(0.25f, 0.15f);   // null check (Gmo)
 
-        if (baseHealth <= 4 && healthWarn.activeSelf != true) 
+        if (aus != null && hurt != null) aus.PlayOneShot(hurt);
+        baseHealth = Mathf.Max(baseHealth - amount, 0);
+        UpdateHUD();
+
+        if (baseHealth == 0)
+        {
+            endRun();
+            return;
+        }
+
+        // low health warning: checked AFTER the damage, so it uses the new health (Gmo)
+        if (baseHealth <= lowHealthAt && healthWarn != null && !healthWarn.activeSelf)
         {
             healthWarn.SetActive(true);
             Color from = new Color32(168, 56, 56, 255);
             Color to = new Color32(221, 77, 77, 255);
             StartCoroutine(DoTween(from, to, 0.3f));
         }
-
-        aus.PlayOneShot(hurt);
-        baseHealth = Mathf.Max(baseHealth - amount, 0);
-        UpdateHUD();
-        if (baseHealth == 0) endRun();
     }
 
     // ===================================
