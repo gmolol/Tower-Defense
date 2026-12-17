@@ -12,13 +12,10 @@
 
 ## Game Description
 **Title:** RIFT-KEEP
-
 **Perspective:** Top-down
-
 **Art style:** Low poly
-
 **Inspiration:** *Slay the Spire 2* (randomized cards), *Bloons TD* (path preview, wave flow)
-
+**Genre** Rogue-like Tower Defense
 **Setting:** A haunted graveyard at night, where ghosts rise from a cemetery and follow the road to a purple rift. The riftkeepers must protect their rift by working together to defeat the ghosts.
 
 **Core loop:**
@@ -30,7 +27,6 @@
 6. Summary screen: retry or return to menu
 
 ## Planned Goals for Each Member
-
 | Members | Goals |
 |------|--------|
 | Gerrycho | Automatic waves w/ difficulty scaling, Enemy types (armor, flying, shielded), Enemy debuff effects on towers, Enemy dropping coins, Base health/ model |
@@ -38,7 +34,6 @@
 | Bao | Card data, card draw. End of round, show 3 cards. Deck manager |
 
 ## Features
-
 ### Enemies and Waves (Gerrycho)
 - **7 ghost types**, each with its own stats and behavior: White (basic), Orange (tank), Flying (only air-targeting towers can hit it), Axe (speeds up as it loses health), Shield (shield absorbs damage before health), Debuff (stuns nearby towers), and the **Boss** (armor, every 10 waves, with a floating "BOSS" label and red aura)
 - **Wave system** with difficulty scaling: more ghosts, more health and slightly more speed each wave
@@ -55,7 +50,7 @@
 - **Hills** that act as raised tower spots
 - **Spawn cemetery**: a fenced graveyard around the spawn, with the road leaving through a gate
 - **Graveyard decoration**: grave plots, monuments, landmarks, trees around the edges, and small props (candles, mushrooms, stumps, broken stones, pumpkins at the cemetery gate)
-- **Ground texture** painted in code (grass patches) and **flickering lanterns** along the road, some dead or sputtering
+- **Ground texture** painted in code (grass patches) and **flickering lanterns** along the road (some dead or sputtering)
 
 ### Towers, Champions and Economy (Jalen)
 - Tower attacks with targeting modes, projectiles and effects, tower upgrades and shapes
@@ -81,10 +76,11 @@
 | Left Shift | Sprint |
 | 1 - 5 | Select a tower card from your hand |
 | Left-click | Place tower / select a placed tower |
-| Space | Start the next wave / skip the countdown / close the ghost info panel |
+| Space | Start next wave / skip countdown / close ghost info panel |
 | Enter | Close ghost info panel |
 | Esc | Settings / pause |
 | K | *(testing only)* Deal 5 damage to all enemies |
+| H | Show all controls |
 
 ## Gameplay Video
 [Link]
