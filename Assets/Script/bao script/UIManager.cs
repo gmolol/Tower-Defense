@@ -7,7 +7,7 @@ public class UIManager : MonoBehaviour
 {
     public InputManager inpMng;     // used to find which tower is selected
     public GameObject statWindow;   // the tower stat window panel
-
+    public TMP_Text timeText;
     [Header("Stat window buttons")]    // added
     public Button upgradeButton;       // greyed out when maxed or too expensive
     public TMP_Text upgradeLabel;      // next upgrade's name and cost
@@ -15,7 +15,14 @@ public class UIManager : MonoBehaviour
     public TMP_Text sellLabel;         // coins you get back for selling
     public TMP_Text shapeLabel;        // added (Jal): "LV 2 · CONE" in the stat window
 
+
+    private int speedTime;
+
     // Added: keeps the window current while a tower is selected (after upgrades, target changes, coin changes)
+    private void Start()
+    {
+        speedTime = 1;
+    }
     void Update()
     {
         TowerAttack ta = SelectedTowerAttack();
@@ -81,5 +88,26 @@ public class UIManager : MonoBehaviour
     {
         if (inpMng.SelectedTower == null) return null;
         return inpMng.SelectedTower.GetComponent<TowerAttack>();
+    }
+
+    public void changeSpeed()
+    {
+        if (Time.timeScale <= 0) 
+        {
+            return;
+        }
+
+        if (speedTime < 2)
+        {
+            speedTime += 1;
+            Time.timeScale = speedTime;
+            timeText.text = "x" + speedTime.ToString() ;
+        }
+        else 
+        {
+            speedTime = 1;
+            Time.timeScale = speedTime;
+            timeText.text = "x" + speedTime.ToString();
+        }
     }
 }

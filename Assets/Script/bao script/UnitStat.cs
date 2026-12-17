@@ -13,7 +13,7 @@ public class UnitStat : MonoBehaviour
     public string type;
     public int cost;
 
-    
+    public AudioClip ac;
 
 
     public void initializeUnit(UnitData ud) 
@@ -23,7 +23,7 @@ public class UnitStat : MonoBehaviour
         placement = ud.placement;
         type = ud.type.ToString();
         cost = ud.cost;
-        
+        ac = ud.sfx;
     }
 
     public (string n, float dmg, float speed, float rng, int placement, string t) getStat()

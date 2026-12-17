@@ -1,7 +1,9 @@
 using UnityEngine;
-using UnityEngine.InputSystem;
+using UnityEngine.Audio;
 using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
+using static UnityEngine.Rendering.DebugUI;
 
 // Holds the Settings and Character Select panels; survives scene changes
 public class PersistentUI : MonoBehaviour
@@ -10,8 +12,9 @@ public class PersistentUI : MonoBehaviour
 
     public GameObject settingsPanel;
     public GameObject characterPanel;
+    public GameObject menu;
     public SettingsPanel settings;
-
+    //[SerializeField] AudioMixer mixer;
     float prevTimeScale = 1f;
 
     // Spawns the prefab from Resources before any scene loads, so it exists in every scene
@@ -25,11 +28,13 @@ public class PersistentUI : MonoBehaviour
 
     void Awake()
     {
+        //mixer = Resources.Load<AudioMixer>("MainMixer");
         if (Instance != null && Instance != this) { Destroy(gameObject); return; }
         Instance = this;
         DontDestroyOnLoad(gameObject);
         settingsPanel.SetActive(false);
         characterPanel.SetActive(false);
+        menu.SetActive(false);
     }
 
     void OnEnable()  => SceneManager.sceneLoaded += OnSceneLoaded;
@@ -42,7 +47,7 @@ public class PersistentUI : MonoBehaviour
         foreach (EventSystem es in FindObjectsByType<EventSystem>())
         {
             if (es.transform.IsChildOf(transform)) continue;
-            es.gameObject.SetActive(false);
+            //es.gameObject.SetActive(false);
             Destroy(es.gameObject);
         }
     }
@@ -58,17 +63,19 @@ public class PersistentUI : MonoBehaviour
     {
         if (Keyboard.current == null || !Keyboard.current.escapeKey.wasPressedThisFrame) return;
         if (AnyOpen()) CloseAll();
-        else OpenSettings();
+        else OpenMenu();
     }
 
     public void OpenSettings()   => Open(settingsPanel);
     public void OpenCharacters() => Open(characterPanel);
+    public void OpenMenu() => Open(menu);
 
     void Open(GameObject panel)
     {
         if (!AnyOpen()) { prevTimeScale = Time.timeScale; Time.timeScale = 0f; } // pause the game
         settingsPanel.SetActive(panel == settingsPanel);
         characterPanel.SetActive(panel == characterPanel);
+        menu.SetActive(panel == menu);
     }
 
     public void CloseAll()
@@ -76,8 +83,14 @@ public class PersistentUI : MonoBehaviour
         if (!AnyOpen()) return;
         settingsPanel.SetActive(false);
         characterPanel.SetActive(false);
+        menu.SetActive(false);
         Time.timeScale = prevTimeScale; // restores 2x speed etc., not just 1
     }
 
-    bool AnyOpen() => settingsPanel.activeSelf || characterPanel.activeSelf;
+    public void changeAudio(float sliderVal) 
+    {
+        AudioListener.volume = sliderVal;      // 0 to 1
+        PlayerPrefs.SetFloat("volume", sliderVal);
+    }
+    bool AnyOpen() => settingsPanel.activeSelf || characterPanel.activeSelf || menu.activeSelf;
 }

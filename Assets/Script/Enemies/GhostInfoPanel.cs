@@ -2,6 +2,7 @@ using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.InputSystem;
 using TMPro;
+using JetBrains.Annotations;
 
 // ===================================================================
 // GhostInfoPanel 
@@ -19,7 +20,7 @@ public class GhostInfoPanel : MonoBehaviour
     public TMP_Text descriptionText;
     public TMP_Text statsText;
     public Image iconImage;                  // optional
-
+    private float prevTime;
     bool showing;
 
     void Awake()
@@ -42,6 +43,7 @@ public class GhostInfoPanel : MonoBehaviour
         }
 
         panel.SetActive(true);
+        prevTime = Time.timeScale;
         Time.timeScale = 0f;      // freeze everything that uses time
         showing = true;
     }
@@ -50,7 +52,7 @@ public class GhostInfoPanel : MonoBehaviour
     public void close()
     {
         panel.SetActive(false);
-        Time.timeScale = 1f;
+        Time.timeScale = prevTime;
         showing = false;
     }
 
