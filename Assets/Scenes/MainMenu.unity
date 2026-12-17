@@ -15,18 +15,18 @@ RenderSettings:
   m_ObjectHideFlags: 0
   serializedVersion: 10
   m_Fog: 1
-  m_FogColor: {r: 0.1882353, g: 0.20392157, b: 0.54901963, a: 1}
-  m_FogMode: 3
-  m_FogDensity: 0.012
+  m_FogColor: {r: 0.15294118, g: 0.21176471, b: 0.21568628, a: 1}
+  m_FogMode: 2
+  m_FogDensity: 0.004
   m_LinearFogStart: 0
   m_LinearFogEnd: 300
-  m_AmbientSkyColor: {r: 0.212, g: 0.227, b: 0.259, a: 1}
+  m_AmbientSkyColor: {r: 0.3137255, g: 0.33333334, b: 0.4509804, a: 1}
   m_AmbientEquatorColor: {r: 0.114, g: 0.125, b: 0.133, a: 1}
   m_AmbientGroundColor: {r: 0.047, g: 0.043, b: 0.035, a: 1}
   m_AmbientIntensity: 1
-  m_AmbientMode: 0
+  m_AmbientMode: 3
   m_SubtractiveShadowColor: {r: 0.42, g: 0.478, b: 0.627, a: 1}
-  m_SkyboxMaterial: {fileID: 2100000, guid: 93cfd74e4b7b24a258340a7e75e8fb7d, type: 2}
+  m_SkyboxMaterial: {fileID: 10304, guid: 0000000000000000f000000000000000, type: 0}
   m_HaloStrength: 0.5
   m_FlareStrength: 1
   m_FlareFadeSpeed: 3
@@ -626,8 +626,8 @@ Camera:
   m_GameObject: {fileID: 537459993}
   m_Enabled: 1
   serializedVersion: 2
-  m_ClearFlags: 1
-  m_BackGroundColor: {r: 0.22249912, g: 0.28272218, b: 0.3773585, a: 0}
+  m_ClearFlags: 2
+  m_BackGroundColor: {r: 0.29803923, g: 0.35686275, b: 0.4, a: 0}
   m_projectionMatrixMode: 1
   m_GateFitMode: 2
   m_FOVAxisMode: 0
@@ -1076,7 +1076,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: cb5338924528a4248b2ced28db0811d2, type: 2}
   - {fileID: 11400000, guid: 3ac578b6e961a694b965e159f66d053f, type: 2}
   - {fileID: 11400000, guid: 0a038af92f09555438c695d53fe61c02, type: 2}
-  riftCore: {fileID: 2033177382}
+  riftCore: {fileID: 0}
   towerCount: 4
   randomLevels: 1
   interval: 1.5
@@ -1095,6 +1095,7 @@ GameObject:
   - component: {fileID: 1073821527}
   - component: {fileID: 1073821526}
   - component: {fileID: 1073821525}
+  - component: {fileID: 1073821599}
   m_Layer: 6
   m_Name: PlayArea
   m_TagString: PlayableArea
@@ -2955,8 +2956,8 @@ Light:
   m_Enabled: 1
   serializedVersion: 13
   m_Type: 1
-  m_Color: {r: 1, g: 0.95686275, b: 0.8392157, a: 1}
-  m_Intensity: 1
+  m_Color: {r: 0.6666667, g: 0.7254902, b: 0.9019608, a: 1}
+  m_Intensity: 1.5
   m_Range: 10
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.802082
@@ -3018,13 +3019,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2085603422}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.40821788, y: -0.23456968, z: 0.10938163, w: 0.8754261}
+  m_LocalRotation: {x: 0.48296294, y: -0.22414385, z: 0.1294095, w: 0.8365163}
   m_LocalPosition: {x: 0, y: 3, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 50, y: -30, z: 0}
+  m_LocalEulerAnglesHint: {x: 60, y: -30, z: 0}
 --- !u!114 &2085603425
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3064,6 +3065,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2087175761}
   - component: {fileID: 2087175762}
+  - component: {fileID: 2087175799}
   m_Layer: 0
   m_Name: PropScatter
   m_TagString: Untagged
@@ -3107,47 +3109,68 @@ MonoBehaviour:
   - {fileID: 919132149155446097, guid: cb8d33e6be8f95041a6a190ac978fc1f, type: 3}
   - {fileID: 919132149155446097, guid: e4b3268c2f96fa34baaf91f26036d41e, type: 3}
   - {fileID: 919132149155446097, guid: 5d87384aba8dca54a85420eaee0b3760, type: 3}
-  plotCount: 5
+  plotCount: 14
   graveHeight: 1.2
-  monumentChance: 0.3
-  monumentBases: []
-  monumentTops: []
-  maxLevels: 3
-  levelShrink: 0.85
-  fencePieces: []
-  fenceChance: 0.6
+  monumentChance: 0.15
+  monumentBases:
+  - {fileID: 919132149155446097, guid: e93574c29f7688c4789f1f03eb8aff0f, type: 3}
+  - {fileID: 919132149155446097, guid: cb8d33e6be8f95041a6a190ac978fc1f, type: 3}
+  - {fileID: 919132149155446097, guid: e4b3268c2f96fa34baaf91f26036d41e, type: 3}
+  monumentTops:
+  - {fileID: 919132149155446097, guid: 5d87384aba8dca54a85420eaee0b3760, type: 3}
+  - {fileID: 919132149155446097, guid: 3052e71892a55354097cf00dc30a9f90, type: 3}
+  maxLevels: 4
+  levelShrink: 0.8
+  fencePieces:
+  - {fileID: 919132149155446097, guid: 1b03113ae862c6e4c8d76ced2d291a62, type: 3}
+  - {fileID: 919132149155446097, guid: b2a695218ac49c14d9a75e97a1c9b997, type: 3}
+  fenceChance: 0.25
   fenceHeight: 0.8
   fenceFacingOffset: 0
-  landmarks: []
+  landmarks:
+  - {fileID: 919132149155446097, guid: 2798e7448899d8048953da249ed05cde, type: 3}
+  - {fileID: 919132149155446097, guid: 5992a2db1ba2ee34bb146a3078949b29, type: 3}
   landmarkCount: 2
   landmarkHeight: 3
   landmarkFacingOffset: 0
   spawnCemetery: 1
   yardBack: 2.2
-  yardFront: 5
-  yardHalfWidth: 3.2
-  yardFullness: 0.75
-  yardExtras: []
+  yardFront: 7
+  yardHalfWidth: 4
+  yardFullness: 0.4
+  yardExtras:
+  - {fileID: 919132149155446097, guid: 1c6fddb476947dc42b97d9536b029f02, type: 3}
+  - {fileID: 919132149155446097, guid: e4499c833c034624fa25a922eefa3e71, type: 3}
   yardExtraChance: 0.2
   clutter: 1
-  clutterTint: {r: 0.75, g: 0.75, b: 0.75, a: 1}
-  grassTufts: []
+  clutterTint: {r: 0.4509804, g: 0.54901963, b: 0.34901962, a: 1}
+  grassTufts:
+  - {fileID: 919132149155446097, guid: 206b006db675e904ebb9dffcb1dc9367, type: 3}
   grassHeight: 0.35
   roadGrass: 0
   openGrass: 20
-  treeBits: []
-  treeBitHeight: 0.45
+  treeBits:
+  - {fileID: 919132149155446097, guid: a96f4c3359201b344bcb8193fe7d79c2, type: 3}
+  - {fileID: 919132149155446097, guid: d7bfaed4de39d044f81bcb96c3be8830, type: 3}
+  - {fileID: 919132149155446097, guid: e2f88b9db0ed0804399a3e3c2ef72cf6, type: 3}
+  - {fileID: 919132149155446097, guid: e2636898a0acbca4f9598a4676a65e95, type: 3}
+  treeBitHeight: 0.9
   treeBitChance: 0.5
-  candles: []
-  candleHeight: 0.3
+  candles:
+  - {fileID: 919132149155446097, guid: 4bd85c43be2f6d04ab59fe907fd77d7d, type: 3}
+  candleHeight: 0.55
   candleChance: 0.3
-  graveDebris: []
-  debrisHeight: 0.35
+  graveDebris:
+  - {fileID: 919132149155446097, guid: 3255a0276ca2c1c4aa47f1255894c1ba, type: 3}
+  - {fileID: 919132149155446097, guid: 70d466cb9781d3147813c84b1da90ad1, type: 3}
+  debrisHeight: 0.65
   debrisChance: 0.6
-  gatePumpkins: []
-  pumpkinHeight: 0.45
-  yardTools: []
-  toolHeight: 0.6
+  gatePumpkins:
+  - {fileID: 919132149155446097, guid: 74d8ac874049bca449c28e85683f5e3a, type: 3}
+  pumpkinHeight: 0.75
+  yardTools:
+  - {fileID: 919132149155446097, guid: 3b0b42a4076c35b4e97cbd1d9d6a48cc, type: 3}
+  toolHeight: 0.9
   toolCount: 2
   lanternModel: {fileID: 919132149155446097, guid: 2869fcd5ff470e64ab955e5fd472ff05, type: 3}
   lanternSpacing: 8
@@ -3158,9 +3181,11 @@ MonoBehaviour:
   trees:
   - {fileID: 919132149155446097, guid: 32ea721ebddfdc94db8a3798cc3eafa4, type: 3}
   - {fileID: 919132149155446097, guid: 783d4aae66aa0f4499518c1197911da4, type: 3}
-  treeCount: 15
+  - {fileID: 919132149155446097, guid: 783d4aae66aa0f4499518c1197911da4, type: 3}
+  - {fileID: 919132149155446097, guid: 783d4aae66aa0f4499518c1197911da4, type: 3}
+  treeCount: 45
   treeHeight: 3.5
-  edgeBand: 6
+  edgeBand: 10
   standingStones:
   - {fileID: 919132149155446097, guid: bb2c3ce1746a4534287caf18b5e281d1, type: 3}
   - {fileID: 919132149155446097, guid: fbbd4c782ad2f054ca05603102c4b355, type: 3}
@@ -3174,7 +3199,7 @@ MonoBehaviour:
   spawnStoneScale: 2
   spawnStoneFacingOffset: 0
   treeTint: {r: 0.35, g: 0.42, b: 0.4, a: 1}
-  graveTint: {r: 0.85, g: 0.85, b: 0.8, a: 1}
+  graveTint: {r: 1, g: 1, b: 1, a: 1}
   roadGap: 1.2
   maxTries: 400
   obstacleScale: 0.5
@@ -3317,6 +3342,44 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2089995854}
   m_CullTransparentMesh: 1
+--- !u!114 &2087175799
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2087175760}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8f2bd7d5ca8695240a3a041342b4b66c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LanternFlicker
+  amount: 0.225
+  speed: 1.5
+  deadChance: 0.25
+  dyingChance: 0.15
+  sputterSpeed: 3
+  sputterAmount: 0.2
+--- !u!114 &1073821599
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1073821524}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7c799652bd6dcfc46be3c6b231e74154, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GroundPainter
+  darkGrass: {r: 0.13333334, g: 0.1882353, b: 0.13333334, a: 1}
+  midGrass: {r: 0.15686275, g: 0.21568628, b: 0.14901961, a: 1}
+  lightGrass: {r: 0.26666668, g: 0.3372549, b: 0.20392157, a: 1}
+  dirt: {r: 0.29411766, g: 0.25490198, b: 0.1764706, a: 1}
+  patchSize: 12
+  speckle: 0.25
+  dirtAmount: 0
+  pixelsPerUnit: 8
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

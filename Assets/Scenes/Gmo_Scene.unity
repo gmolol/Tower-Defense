@@ -917,6 +917,24 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8e23d03a08aa77d47a6ee85b7a18ca60, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HandManager
+  unitList: []
+  unitPack: {fileID: 0}
+  inputManager: {fileID: 0}
+  gameManager: {fileID: 0}
+  Hotbar: {fileID: 0}
+  rollCost: {fileID: 0}
+  cardPreview: {fileID: 0}
+  cardbar: {fileID: 0}
+  costStart: 50
+  rollCostAdd: 10
+  rollCostPercent: 10
+  waveSpawner: {fileID: 0}
+  earlyUntil: 5
+  midUntil: 12
+  earlyOdds: {x: 70, y: 25, z: 5}
+  midOdds: {x: 30, y: 55, z: 15}
+  lateOdds: {x: 15, y: 40, z: 45}
+  costbar: {fileID: 0}
 --- !u!1 &562229724
 GameObject:
   m_ObjectHideFlags: 0
@@ -948,12 +966,19 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PathGenerator
   map: {fileID: 814786500}
   edgeInset: 4
+  bottomInset: 10
+  topInset: 5
   guideParent: {fileID: 244854057}
   forwardWeight: 3
   minLength: 20
   noTouching: 1
   maxAttempts: 100
   path: []
+  allowCrossings: 0
+  backWeight: 1
+  crossingWeight: 6
+  maxCrossings: 2
+  minCrossings: 1
 --- !u!4 &562229726
 Transform:
   m_ObjectHideFlags: 0
@@ -1037,6 +1062,8 @@ MonoBehaviour:
   built: 0
   hillCenters: []
   hillRadii: []
+  padHeight: 1
+  padWidth: 0.9
 --- !u!1 &690606655
 GameObject:
   m_ObjectHideFlags: 0
@@ -1083,6 +1110,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::RoadPainter
   pathGenerator: {fileID: 562229725}
   roadMaterial: {fileID: 2100000, guid: 627052b6b38936b40bf7bb810ff42a5d, type: 2}
+  borderMaterial: {fileID: 0}
+  roadWidth: 1.4
+  borderWidth: 0.2
 --- !u!1 &716415325
 GameObject:
   m_ObjectHideFlags: 0
@@ -2281,6 +2311,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1229062925}
   - component: {fileID: 1229062926}
+  - component: {fileID: 1229062927}
   m_Layer: 0
   m_Name: WaveSpawner
   m_TagString: Untagged
@@ -2332,13 +2363,45 @@ MonoBehaviour:
   maxSpeedMultiplier: 1.5
   bossData: {fileID: 11400000, guid: 0eb78a236445b2f4086d6d9147040781, type: 2}
   bossEvery: 10
+  eliteChance: 0.1
+  eliteFromWave: 3
+  eliteHealth: 2.5
+  eliteReward: 3
+  eliteSize: 1.25
+  eliteColor: {r: 1, g: 0.8, b: 0.2, a: 1}
+  waitBeforeFirstWave: 1
+  waitEveryWave: 0
+  startButton: {fileID: 0}
   deathPopEffect: {fileID: 4034487541610432155, guid: 149e7988a5b2a654b876f7fa19cf74b1, type: 3}
+  bossFont: {fileID: 0}
+  popupFont: {fileID: 0}
+  soulEffect: {fileID: 0}
   waveText: {fileID: 1178237582}
+  previewGap: -6
+  previewSize: 0.8
   currentWave: 0
   enemiesLeftToSpawn: 0
   enemiesAlive: 0
   healthMultiplier: 1
   speedMultiplier: 1
+--- !u!114 &1229062927
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1229062924}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d33c24eaf4f83c74e8f4998aefe91365, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ControlsPanel
+  font: {fileID: 0}
+  fontSize: 30
+  hintSize: 24
+  boxColor: {r: 0.05, g: 0.03, b: 0.08, a: 0.9}
+  keyColor: {r: 1, g: 0.8509804, b: 0.34901962, a: 1}
+  headerColor: {r: 0.74509805, g: 0.5882353, b: 1, a: 1}
 --- !u!1 &1235308166
 GameObject:
   m_ObjectHideFlags: 0
@@ -2586,10 +2649,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UIManager
   inpMng: {fileID: 1981926777}
   statWindow: {fileID: 4554150137617439512}
+  timeText: {fileID: 0}
   upgradeButton: {fileID: 57308623}
   upgradeLabel: {fileID: 1496444021}
   targetLabel: {fileID: 879007161}
   sellLabel: {fileID: 716415327}
+  shapeLabel: {fileID: 0}
 --- !u!1 &1271565645
 GameObject:
   m_ObjectHideFlags: 0
@@ -2712,8 +2777,49 @@ MonoBehaviour:
   - {fileID: 919132149155446097, guid: 5d87384aba8dca54a85420eaee0b3760, type: 3}
   plotCount: 5
   graveHeight: 1.2
+  monumentChance: 0.3
+  monumentBases: []
+  monumentTops: []
+  maxLevels: 3
+  levelShrink: 0.85
+  fencePieces: []
+  fenceChance: 0.6
+  fenceHeight: 0.8
+  fenceFacingOffset: 0
+  landmarks: []
+  landmarkCount: 2
+  landmarkHeight: 3
+  landmarkFacingOffset: 0
+  spawnCemetery: 1
+  yardBack: 2.2
+  yardFront: 5
+  yardHalfWidth: 3.2
+  yardFullness: 0.75
+  yardExtras: []
+  yardExtraChance: 0.2
+  clutter: 1
+  clutterTint: {r: 0.75, g: 0.75, b: 0.75, a: 1}
+  grassTufts: []
+  grassHeight: 0.35
+  roadGrass: 0
+  openGrass: 20
+  treeBits: []
+  treeBitHeight: 0.45
+  treeBitChance: 0.5
+  candles: []
+  candleHeight: 0.3
+  candleChance: 0.3
+  graveDebris: []
+  debrisHeight: 0.35
+  debrisChance: 0.6
+  gatePumpkins: []
+  pumpkinHeight: 0.45
+  yardTools: []
+  toolHeight: 0.6
+  toolCount: 2
   lanternModel: {fileID: 919132149155446097, guid: 2869fcd5ff470e64ab955e5fd472ff05, type: 3}
-  lanternEvery: 5
+  lanternSpacing: 8
+  lanternOffset: 1.4
   lanternHeight: 1.8
   lanternColor: {r: 1, g: 0.65, b: 0.3, a: 1}
   lanternFacingOffset: 0
@@ -2739,6 +2845,9 @@ MonoBehaviour:
   graveTint: {r: 0.85, g: 0.85, b: 0.8, a: 1}
   roadGap: 1.2
   maxTries: 400
+  obstacleScale: 0.5
+  obstacleSpots: []
+  obstacleRadii: []
 --- !u!1 &1382599007
 GameObject:
   m_ObjectHideFlags: 0
@@ -4552,15 +4661,31 @@ MonoBehaviour:
   targetYaw: 0
   yawVel: 0
   mapMargin: 2
+  rotateSpeed: 90
+  rotateSmooth: 0.1
+  moveSmooth: 0.25
   handManager: {fileID: 0}
   deckManager: {fileID: 0}
   unitObject: {fileID: 11400000, guid: e7045c7bbac9b0248a77b0a67a56077f, type: 2}
   display: {fileID: 4554150137617439512}
   previewArea: {fileID: 1296297646}
+  lastPress: -1
+  cardBar: {fileID: 0}
   rangeMat: {fileID: 2100000, guid: f30a6d18c59ef504fb5980dc134f4ead, type: 2}
   hitMask:
     serializedVersion: 2
     m_Bits: 64
+  follow: {fileID: 0}
+  following: 1
+  followZoom: 8
+  playIntro: 1
+  introHoldChampion: 1
+  introZoomTime: 1.5
+  introHoldMap: 2
+  rangeLift: 0.2
+  rangeOkColor: {r: 0.7, g: 0.4, b: 1, a: 0.3}
+  rangeBadColor: {r: 1, g: 0.25, b: 0.25, a: 0.3}
+  minTowerGap: 1
 --- !u!4 &1981926778
 Transform:
   m_ObjectHideFlags: 0
@@ -4622,13 +4747,21 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GameManager
   startingCoins: 100000
   coinsPerWave: 25
+  coinsPerWaveGrowth: 10
   coinText: {fileID: 1087773287}
   maxBaseHealth: 20
   baseHealthText: {fileID: 1387951766}
+  lowHealthAt: 4
   shardsPerWave: 5
   summaryScreen: {fileID: 1143089918}
   wavesToWin: 0
   victoryBonusShards: 20
+  hurt: {fileID: 0}
+  aus: {fileID: 0}
+  ausbg: {fileID: 0}
+  musik: {fileID: 0}
+  cam: {fileID: 0}
+  healthWarn: {fileID: 0}
 --- !u!1 &2058727567
 GameObject:
   m_ObjectHideFlags: 0

@@ -22,11 +22,16 @@ public class InputManager : MonoBehaviour
     public Camera cam;
     private float zoom;
     private float velocity = 0.5f;
-    private Vector3 v = Vector3.zero;
     Vector3 tarPos;
     public float pitch, yaw, targetYaw, yawVel;
     bool centeredOnPath = false;    // camera jumps to the path once at the start (added by Gmo)
     public float mapMargin = 2f;    // extra space shown around the map edges (added by Gmo)
+    public float rotateSpeed = 90f;     // Q/E turn speed in degrees per second (added by Gmo)
+    public float rotateSmooth = 0.1f;   // how long the turn takes to catch up (smaller = snappier) (added by Gmo)
+    public float moveSmooth = 0.25f;    // how long panning takes to catch up (added by Gmo)
+    Vector3 focusPos;                   // the spot on the ground in the middle of the screen (added by Gmo)
+    Vector3 smoothFocus;                // where that spot is right now while gliding (added by Gmo)
+    Vector3 focusVel;
 
     [Header("Hand Manager")]
     public HandManager handManager;
@@ -79,6 +84,13 @@ public class InputManager : MonoBehaviour
     public float followZoom = 8f;     // zoom used when the champion first appears (smaller = closer)
     Transform followed;               // remembers which champion we already zoomed in on
 
+    [Header("Intro shot")]            // added (Gmo)
+    public bool playIntro = true;     // start on the champion, pull out to show the whole map, then come back
+    public float introHoldChampion = 1f;   // seconds on the champion at the start
+    public float introZoomTime = 1.5f;     // seconds to zoom out (and back in)
+    public float introHoldMap = 2f;        // seconds showing the whole map
+    float introTime = -1f;            // -1 = no intro running
+
 
     [Header("Range circle & placement")]   // added (Jal)
     public float rangeLift = 0.2f;                                     // circle floats this far above the tower's feet (clears the road)
@@ -98,6 +110,10 @@ public class InputManager : MonoBehaviour
         Vector3 e = cam.transform.eulerAngles;
         pitch = e.x;
         yaw = targetYaw = e.y;
+
+        // the camera orbits around the spot it looks at, not around itself (added by Gmo)
+        focusPos = tarPos + Quaternion.Euler(0f, yaw, 0f) * Vector3.forward * getLookAhead();
+        smoothFocus = focusPos;
 
         unitList = handManager.unitList;
 
@@ -131,14 +147,6 @@ public class InputManager : MonoBehaviour
         }
         //print(scroll);
 
-        // added (Jal): when the champion first appears, zoom in so the camera can follow it
-        // (fully zoomed out, the whole map fits on screen and the camera has nowhere to move)
-        if (follow != null && follow != followed)
-        {
-            followed = follow;
-            zoom = Mathf.Min(zoom, followZoom);
-        }
-
         // added (Jal): F switches between following the champion and the free camera
         if (follow != null && Keyboard.current.fKey.wasPressedThisFrame) following = !following;
         bool followChampion = follow != null && following;
@@ -147,30 +155,35 @@ public class InputManager : MonoBehaviour
         cam.orthographicSize = Mathf.SmoothDamp(cam.orthographicSize, zoom, ref velocity, 0.25f);
         //move = inp.ReadValue<Vector3>().normalized;
 
+        // changed (Gmo): turn by degrees per SECOND instead of per frame, so it is the same speed on any PC
+        // unscaled time = the camera still turns normally at x2 game speed
+        float dt = Time.unscaledDeltaTime;
         if (Keyboard.current.qKey.isPressed) 
         {
-            targetYaw += 0.2f;
+            targetYaw += rotateSpeed * dt;
         }
         if (Keyboard.current.eKey.isPressed)
         {
-            targetYaw -= 0.2f;
+            targetYaw -= rotateSpeed * dt;
         }
-        yaw = Mathf.SmoothDampAngle(yaw, targetYaw, ref yawVel, 0.25f);
+        yaw = Mathf.SmoothDampAngle(yaw, targetYaw, ref yawVel, rotateSmooth, Mathf.Infinity, dt);
 
         Vector3 raw = inp.ReadValue<Vector3>();
         Vector3 move = Quaternion.Euler(0f, yaw, 0f) * raw;
 
 
-        if (!followChampion) tarPos += move.normalized * speed;   // changed (Jal): WASD pans only in free camera; otherwise it moves the champion
+        if (!followChampion) focusPos += move.normalized * speed;   // changed (Jal): WASD pans only in free camera; otherwise it moves the champion
 
         // ===================================
         //  KEEP THE VIEW ON THE MAP (added by Gmo)
         // ===================================
         // the camera is tilted, so it looks at a spot IN FRONT of itself ("focus").
         // we move/clamp that focus point, then put the camera back behind it.
+        // changed (Gmo): the focus is remembered between frames, so Q/E spins AROUND it
+        // (like walking around a table) instead of the camera turning its head in place
         float lookAhead = getLookAhead();
         Vector3 forward = Quaternion.Euler(0f, yaw, 0f) * Vector3.forward;
-        Vector3 focus = tarPos + forward * lookAhead;
+        Vector3 focus = focusPos;
 
         if (followChampion) focus = follow.position;    // added (Jal): look at the champion
 
@@ -188,9 +201,30 @@ public class InputManager : MonoBehaviour
         }
 
         focus = clampFocusToMap(focus);
+        focusPos = focus;
         tarPos = new Vector3(focus.x, tarPos.y, focus.z) - forward * lookAhead;
 
-        if (snap) cam.transform.position = tarPos;      // jump there at the start instead of gliding
+        if (snap) smoothFocus = focusPos;      // jump there at the start instead of gliding
+
+        // added (Jal): when the champion first appears, zoom in so the camera can follow it
+        // (fully zoomed out, the whole map fits on screen and the camera has nowhere to move)
+        // moved (Gmo): this runs AFTER the start-of-game zoom-out above. The champion and the road
+        // appear on the same frame, so before, the zoom-out could undo this zoom-in depending on
+        // which script Unity happened to run first
+        if (follow != null && follow != followed)
+        {
+            followed = follow;
+            zoom = Mathf.Min(zoom, followZoom);
+
+            // added (Gmo): start the intro shot right on the champion
+            if (playIntro)
+            {
+                introTime = 0f;
+                following = true;
+            }
+        }
+
+        if (introTime >= 0f) runIntro();
 
         // ===================================
         //  PLACING UNIT
@@ -207,6 +241,55 @@ public class InputManager : MonoBehaviour
             print(currentUnit);
             rayCastandPlace(currentUnit);
         }
+    }
+
+    // ============================================
+    //      INTRO SHOT (added by Gmo)
+    // ============================================
+    // 1. hold on the champion   2. zoom out to the whole map (spawn to rift)
+    // 3. hold on the map        4. zoom back into the champion
+    // Any key, click or scroll skips it. Runs on real time, so x2 and pauses don't affect it.
+    void runIntro()
+    {
+        // the player did something: stop the intro and glide back to the champion normally
+        bool skip = Keyboard.current.anyKey.wasPressedThisFrame
+                 || Mouse.current.leftButton.wasPressedThisFrame
+                 || Mouse.current.rightButton.wasPressedThisFrame
+                 || Mouse.current.scroll.ReadValue().y != 0f;
+        if (skip || follow == null) { endIntro(); return; }
+
+        introTime += Time.unscaledDeltaTime;
+
+        float t1 = introHoldChampion;          // end of the first hold
+        float t2 = t1 + introZoomTime;         // fully zoomed out
+        float t3 = t2 + introHoldMap;          // end of the map hold
+        float t4 = t3 + introZoomTime;         // back on the champion
+
+        // how far out we are: 0 = on the champion, 1 = whole map
+        float p;
+        if (introTime < t1) p = 0f;
+        else if (introTime < t2) p = (introTime - t1) / introZoomTime;
+        else if (introTime < t3) p = 1f;
+        else if (introTime < t4) p = 1f - (introTime - t3) / introZoomTime;
+        else { endIntro(); return; }
+
+        p = p * p * (3f - 2f * p);             // smooth start and stop (no sudden jerks)
+
+        // zoom and aim at the same time, from the champion to the middle of the road
+        zoom = Mathf.Lerp(followZoom, getMaxZoom(), p);
+        cam.orthographicSize = zoom;
+        velocity = 0f;
+
+        Vector3 f = Vector3.Lerp(follow.position, getPathCenter(), p);
+        focusPos = clampFocusToMap(f);
+        smoothFocus = focusPos;                // place the camera exactly, no gliding
+        focusVel = Vector3.zero;
+    }
+
+    void endIntro()
+    {
+        introTime = -1f;
+        zoom = followZoom;                     // the normal camera glides back to the champion from here
     }
 
     // ============================================
@@ -295,8 +378,23 @@ public class InputManager : MonoBehaviour
 
     private void LateUpdate()
     {
-        cam.transform.position = Vector3.SmoothDamp(cam.transform.position, tarPos, ref v, 0.25f);
-        cam.transform.rotation = Quaternion.Euler(pitch, yaw, 0f);
+        // changed (Gmo): glide the FOCUS, then place the camera behind it at the current angle.
+        // before, the camera position glided on its own and lagged behind the turn,
+        // so the middle of the screen slid sideways every time you pressed Q/E
+        float dt = Time.unscaledDeltaTime;
+        smoothFocus = Vector3.SmoothDamp(smoothFocus, focusPos, ref focusVel, moveSmooth, Mathf.Infinity, dt);
+
+        Vector3 forward = Quaternion.Euler(0f, yaw, 0f) * Vector3.forward;
+        Vector3 camPos = smoothFocus - forward * getLookAhead();
+        camPos.y = tarPos.y;
+
+        // added (Gmo): the screen shake from CamShake, on top of the normal position
+        // (rotated so "right" and "up" mean right and up on the screen)
+        Quaternion rot = Quaternion.Euler(pitch, yaw, 0f);
+        if (CamShake.Instance != null) camPos += rot * CamShake.Instance.offset;
+
+        cam.transform.position = camPos;
+        cam.transform.rotation = rot;
     }
 
 
