@@ -50,6 +50,7 @@ public class WaveSpawner : MonoBehaviour
     public GameObject deathPopEffect;       // particle burst when an enemy is killed
     public TMP_FontAsset bossFont;          // font for the floating "BOSS" label
     public TMP_FontAsset popupFont;         // font for the floating "+coins" text
+    public GameObject soulEffect;           // particle burst that rises out of a banished ghost
 
     [Header("UI")]
     public TMP_Text waveText;               // HUD text: "Wave 5" / "BOSS WAVE 10!" / "Wave 6 in 3"
@@ -70,6 +71,7 @@ public class WaveSpawner : MonoBehaviour
     void Start()
     {
         FloatingText.font = popupFont;      // every floating text uses this font
+        Enemy.soulEffect = soulEffect;      // every ghost uses this when it's banished
     }
 
     void Update()
