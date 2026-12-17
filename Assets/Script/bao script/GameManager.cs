@@ -1,6 +1,6 @@
 using UnityEngine;
 using TMPro;
-
+using System.Collections;
 // Runs one game: in-game coins, base health, stats for the summary screen, and shard rewards
 public class GameManager : MonoBehaviour
 {
@@ -46,6 +46,9 @@ public class GameManager : MonoBehaviour
 
     [Header("Camera")]
     public Camera cam;
+
+    [Header("UI")]
+    public GameObject healthWarn;
 
     void Start()
     {
@@ -107,7 +110,8 @@ public class GameManager : MonoBehaviour
     {
         if (runEnded) return;
         runEnded = true;
-
+        healthWarn.SetActive(false);
+        StopAllCoroutines();
         int shards = rewardCalc() + (won ? victoryBonusShards : 0);
         Wallet.Add(shards);
 
@@ -123,6 +127,15 @@ public class GameManager : MonoBehaviour
     {
         if (runEnded) return;
         CamShake.Instance.Shake(0.25f, 0.15f);
+
+        if (baseHealth <= 4 && healthWarn.activeSelf != true) 
+        {
+            healthWarn.SetActive(true);
+            Color from = new Color32(168, 56, 56, 255);
+            Color to = new Color32(221, 77, 77, 255);
+            StartCoroutine(DoTween(from, to, 0.3f));
+        }
+
         aus.PlayOneShot(hurt);
         baseHealth = Mathf.Max(baseHealth - amount, 0);
         UpdateHUD();
@@ -135,6 +148,17 @@ public class GameManager : MonoBehaviour
     // CALCULATIONS OF SHARD REWARDS FOR PERMANENT UPGRADES BASED ON WAVES
     public int rewardCalc() => wavesCleared * shardsPerWave;
 
+    IEnumerator DoTween(Color from, Color to, float duration)
+    {
+        float t = 0f;
+        while (t < duration)
+        {
+            t += Time.unscaledDeltaTime;
+            healthWarn.transform.GetChild(0).GetComponent<TMP_Text>().color = Color.Lerp(from, to, t / duration);
+            yield return null;
+        }
+        healthWarn.transform.GetChild(0).GetComponent<TMP_Text>().color = to;
+    }
 
     void UpdateHUD()
     {
