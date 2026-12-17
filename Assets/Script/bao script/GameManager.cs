@@ -44,6 +44,9 @@ public class GameManager : MonoBehaviour
     void Awake() => Instance = this;
     void OnDestroy() { if (Instance == this) Instance = null; }   // clear it when leaving the scene
 
+    [Header("Camera")]
+    public Camera cam;
+
     void Start()
     {
         // added: apply the picked champion's boosts
@@ -119,7 +122,7 @@ public class GameManager : MonoBehaviour
     public void damageBase(int amount)
     {
         if (runEnded) return;
-
+        CamShake.Instance.Shake(0.25f, 0.15f);
         aus.PlayOneShot(hurt);
         baseHealth = Mathf.Max(baseHealth - amount, 0);
         UpdateHUD();
