@@ -322,8 +322,14 @@ public class InputManager : MonoBehaviour
         Vector3 forward = Quaternion.Euler(0f, yaw, 0f) * Vector3.forward;
         Vector3 camPos = smoothFocus - forward * getLookAhead();
         camPos.y = tarPos.y;
+
+        // added (Gmo): the screen shake from CamShake, on top of the normal position
+        // (rotated so "right" and "up" mean right and up on the screen)
+        Quaternion rot = Quaternion.Euler(pitch, yaw, 0f);
+        if (CamShake.Instance != null) camPos += rot * CamShake.Instance.offset;
+
         cam.transform.position = camPos;
-        cam.transform.rotation = Quaternion.Euler(pitch, yaw, 0f);
+        cam.transform.rotation = rot;
     }
 
 

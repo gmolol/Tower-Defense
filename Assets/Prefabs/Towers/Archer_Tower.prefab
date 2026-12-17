@@ -149,7 +149,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TowerAttack
   mode: 0
-  canTarget: 1
+  canTarget: -1
   levels:
   - name: ARCHER
     cost: 0
