@@ -22,9 +22,13 @@ public class SettingsPanel : MonoBehaviour
     public void SetSfx(float v)   => SetVolume("SfxVol", v);
     public void SetFullscreen(bool on) => Screen.fullScreen = on;
 
+    public float sfxMaxDb = -10f;   // added (Jal): SFX level with the slider at full (more negative = quieter)
+
     void SetVolume(string param, float v)
     {
-        mixer.SetFloat(param, Mathf.Log10(Mathf.Max(v, 0.0001f)) * 20f); // slider 0-1 -> decibels
+        float db = Mathf.Log10(Mathf.Max(v, 0.0001f)) * 20f;   // slider 0-1 -> decibels
+        if (param == "SfxVol") db += sfxMaxDb;                 // keep effects under the music
+        mixer.SetFloat(param, db);
         PlayerPrefs.SetFloat(param, v);
     }
 }

@@ -135,6 +135,7 @@ MonoBehaviour:
   placement: 0
   type: HILL
   cost: 0
+  ac: {fileID: 0}
 --- !u!114 &1784410313721483673
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -211,11 +212,11 @@ AudioSource:
   m_GameObject: {fileID: 2378075860399809419}
   m_Enabled: 1
   serializedVersion: 4
-  OutputAudioMixerGroup: {fileID: 0}
+  OutputAudioMixerGroup: {fileID: 7886159946084132692, guid: 9c612f09bc34945c68bec89b2d3e69ee, type: 2}
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 0}
   m_PlayOnAwake: 1
-  m_Volume: 1
+  m_Volume: 0.2
   m_Pitch: 1
   Loop: 0
   Mute: 0

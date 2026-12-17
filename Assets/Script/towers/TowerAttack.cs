@@ -214,8 +214,8 @@ public class TowerAttack : MonoBehaviour
 
         // feedback: a burst (bigger when the attack shape changes) and a flourish from the character
         GameObject fx = newShape && shapeChangeEffect != null ? shapeChangeEffect : levelUpEffect;
-        if (fx != null) Destroy(Instantiate(fx, transform.position, Quaternion.identity), 2f);
-        GetComponent<TowerModel>()?.PlayAttack();
+        if (fx != null) Destroy(Instantiate(fx, transform.position + Vector3.up * 1.2f, Quaternion.identity), 2f);   // changed (Jal): above the head, not inside the model
+        Debug.Log($"{name} upgraded, effect: {(fx != null ? fx.name : "NONE")}");   // temporary check
         return true;
     }
     
