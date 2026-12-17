@@ -15818,7 +15818,7 @@ MonoBehaviour:
   lowHealthAt: 5
   shardsPerWave: 5
   summaryScreen: {fileID: 1143089918}
-  wavesToWin: 0
+  wavesToWin: 10
   victoryBonusShards: 20
   hurt: {fileID: 8300000, guid: 7368270e59a530142adf084ef90e64b5, type: 3}
   aus: {fileID: 2054048720}
@@ -15839,7 +15839,7 @@ AudioSource:
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 0}
   m_PlayOnAwake: 1
-  m_Volume: 1
+  m_Volume: 0.5
   m_Pitch: 1
   Loop: 0
   Mute: 0
@@ -15936,7 +15936,7 @@ AudioSource:
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 0}
   m_PlayOnAwake: 1
-  m_Volume: 1
+  m_Volume: 0.5
   m_Pitch: 1
   Loop: 1
   Mute: 0
