@@ -84,6 +84,13 @@ public class InputManager : MonoBehaviour
     public float followZoom = 8f;     // zoom used when the champion first appears (smaller = closer)
     Transform followed;               // remembers which champion we already zoomed in on
 
+    [Header("Intro shot")]            // added (Gmo)
+    public bool playIntro = true;     // start on the champion, pull out to show the whole map, then come back
+    public float introHoldChampion = 1f;   // seconds on the champion at the start
+    public float introZoomTime = 1.5f;     // seconds to zoom out (and back in)
+    public float introHoldMap = 2f;        // seconds showing the whole map
+    float introTime = -1f;            // -1 = no intro running
+
 
     [Header("Range circle & placement")]   // added (Jal)
     public float rangeLift = 0.2f;                                     // circle floats this far above the tower's feet (clears the road)
@@ -208,7 +215,16 @@ public class InputManager : MonoBehaviour
         {
             followed = follow;
             zoom = Mathf.Min(zoom, followZoom);
+
+            // added (Gmo): start the intro shot right on the champion
+            if (playIntro)
+            {
+                introTime = 0f;
+                following = true;
+            }
         }
+
+        if (introTime >= 0f) runIntro();
 
         // ===================================
         //  PLACING UNIT
@@ -225,6 +241,55 @@ public class InputManager : MonoBehaviour
             print(currentUnit);
             rayCastandPlace(currentUnit);
         }
+    }
+
+    // ============================================
+    //      INTRO SHOT (added by Gmo)
+    // ============================================
+    // 1. hold on the champion   2. zoom out to the whole map (spawn to rift)
+    // 3. hold on the map        4. zoom back into the champion
+    // Any key, click or scroll skips it. Runs on real time, so x2 and pauses don't affect it.
+    void runIntro()
+    {
+        // the player did something: stop the intro and glide back to the champion normally
+        bool skip = Keyboard.current.anyKey.wasPressedThisFrame
+                 || Mouse.current.leftButton.wasPressedThisFrame
+                 || Mouse.current.rightButton.wasPressedThisFrame
+                 || Mouse.current.scroll.ReadValue().y != 0f;
+        if (skip || follow == null) { endIntro(); return; }
+
+        introTime += Time.unscaledDeltaTime;
+
+        float t1 = introHoldChampion;          // end of the first hold
+        float t2 = t1 + introZoomTime;         // fully zoomed out
+        float t3 = t2 + introHoldMap;          // end of the map hold
+        float t4 = t3 + introZoomTime;         // back on the champion
+
+        // how far out we are: 0 = on the champion, 1 = whole map
+        float p;
+        if (introTime < t1) p = 0f;
+        else if (introTime < t2) p = (introTime - t1) / introZoomTime;
+        else if (introTime < t3) p = 1f;
+        else if (introTime < t4) p = 1f - (introTime - t3) / introZoomTime;
+        else { endIntro(); return; }
+
+        p = p * p * (3f - 2f * p);             // smooth start and stop (no sudden jerks)
+
+        // zoom and aim at the same time, from the champion to the middle of the road
+        zoom = Mathf.Lerp(followZoom, getMaxZoom(), p);
+        cam.orthographicSize = zoom;
+        velocity = 0f;
+
+        Vector3 f = Vector3.Lerp(follow.position, getPathCenter(), p);
+        focusPos = clampFocusToMap(f);
+        smoothFocus = focusPos;                // place the camera exactly, no gliding
+        focusVel = Vector3.zero;
+    }
+
+    void endIntro()
+    {
+        introTime = -1f;
+        zoom = followZoom;                     // the normal camera glides back to the champion from here
     }
 
     // ============================================

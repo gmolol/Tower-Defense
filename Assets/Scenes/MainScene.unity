@@ -7198,6 +7198,7 @@ GameObject:
   - component: {fileID: 1229062926}
   - component: {fileID: 1229062927}
   - component: {fileID: 1229062928}
+  - component: {fileID: 1229062929}
   m_Layer: 0
   m_Name: WaveSpawner
   m_TagString: Untagged
@@ -7316,6 +7317,24 @@ MonoBehaviour:
   boxColor: {r: 0.05, g: 0.03, b: 0.08, a: 0.8}
   textColor: {r: 1, g: 1, b: 1, a: 1}
   keyColor: {r: 1, g: 0.8509804, b: 0.34901962, a: 1}
+--- !u!114 &1229062929
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1229062924}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d33c24eaf4f83c74e8f4998aefe91365, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ControlsPanel
+  font: {fileID: 0}
+  fontSize: 30
+  hintSize: 24
+  boxColor: {r: 0.05, g: 0.03, b: 0.08, a: 0.9}
+  keyColor: {r: 1, g: 0.8509804, b: 0.34901962, a: 1}
+  headerColor: {r: 0.74509805, g: 0.5882353, b: 1, a: 1}
 --- !u!1 &1235308166
 GameObject:
   m_ObjectHideFlags: 0
@@ -15405,6 +15424,10 @@ MonoBehaviour:
   follow: {fileID: 0}
   following: 1
   followZoom: 8
+  playIntro: 1
+  introHoldChampion: 1
+  introZoomTime: 1.5
+  introHoldMap: 2
   rangeLift: 0.2
   rangeOkColor: {r: 0.7, g: 0.4, b: 1, a: 0.3}
   rangeBadColor: {r: 1, g: 0.25, b: 0.25, a: 0.3}
