@@ -429,6 +429,16 @@ public class InputManager : MonoBehaviour
         bool onGround = hit.collider.CompareTag("PlayableArea");
         bool onHill = hit.collider.CompareTag("Hill");
 
+        // added (Jal): on a hill, the tower's whole base has to fit on the pad, not just the point under the mouse
+        if (onHill && phantom != null)
+        {
+            Bounds pad = hit.collider.bounds;
+            Bounds body = phantom.GetComponent<MeshRenderer>().bounds;
+            Vector3 d = hit.point - pad.center; d.y = 0f;
+            float half = Mathf.Max(body.extents.x, body.extents.z);
+            onHill = d.magnitude + half <= pad.extents.x;
+        }
+
         switch (type)
         {
             case UnitData.unitType.Hill:   return onHill;
@@ -508,33 +518,37 @@ public class InputManager : MonoBehaviour
     }
 
 
-    bool isNumKeyPressed() 
+      bool isNumKeyPressed() 
     {
         // only check keys that have a unit in the list (stops errors when pressing a key with no unit) (added by Jal)
         for (int i = 0; i < digits.Length && i < unitList.Count; i++) 
         {
-            if (Keyboard.current[digits[i]].wasPressedThisFrame) 
-            {
-                if (currentUnit == i) { currentUnit = DESELECTED; Destroy(phantom); cardBar.GetChild(i).GetComponent<Hover>().endRoutine(); lastPress = -1; return true;  }
-                if (phantom) { Destroy(phantom); }
-                
-                currentUnit = i;
-
-                phantom = Instantiate(unitList[i].unitModel);
-                Vector3 yOffset = new Vector3(0f, phantom.GetComponent<MeshRenderer>().bounds.size.y / 2, 0f);
-                createRange(phantom.transform, unitList[i].range, yOffset);
-
-                if (lastPress != i && lastPress != -1) 
-                {
-                    cardBar.GetChild(lastPress).GetComponent<Hover>().endRoutine();
-                }
-                cardBar.GetChild(i).GetComponent<Hover>().startRoutine();
-                lastPress = i;
-                return true;
-            }
+            if (Keyboard.current[digits[i]].wasPressedThisFrame) { selectUnit(i); return true; }
         }
         return false;
+    }
 
+    // Picks (or un-picks) the unit in hand slot i. Used by the 1-5 keys and by clicking a card (added by Jal)
+    public void selectUnit(int i)
+    {
+        if (i < 0 || i >= unitList.Count) return;   // empty slot
+
+        // same slot again = cancel
+        if (currentUnit == i) { currentUnit = DESELECTED; Destroy(phantom); cardBar.GetChild(i).GetComponent<Hover>().endRoutine(); lastPress = -1; return; }
+        if (phantom) { Destroy(phantom); }
+
+        currentUnit = i;
+
+        phantom = Instantiate(unitList[i].unitModel);
+        Vector3 yOffset = new Vector3(0f, phantom.GetComponent<MeshRenderer>().bounds.size.y / 2, 0f);
+        createRange(phantom.transform, unitList[i].range, yOffset);
+
+        if (lastPress != i && lastPress != -1) 
+        {
+            cardBar.GetChild(lastPress).GetComponent<Hover>().endRoutine();
+        }
+        cardBar.GetChild(i).GetComponent<Hover>().startRoutine();
+        lastPress = i;
     }
 
     public void closeRangeLast() 

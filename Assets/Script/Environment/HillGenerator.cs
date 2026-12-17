@@ -37,6 +37,10 @@ public class HillGenerator : MonoBehaviour
     [HideInInspector] public List<Vector3> hillCenters = new List<Vector3>();  // PropScatter avoids these
     [HideInInspector] public List<float> hillRadii = new List<float>();
 
+    [Header("Tower pad")]   // added (Jal)
+    public float padHeight = 1f;     // 1 = pad at the very top of the rock (lower to 0.95 if towers float)
+    public float padWidth = 0.90f;   // pad radius as a fraction of the hill radius (smaller = only the grass top)
+
     void Update()
     {
         if (built) return;
@@ -140,7 +144,7 @@ public class HillGenerator : MonoBehaviour
 
         // ----- 2. the invisible pad -----
         float top = model.GetComponentInChildren<Renderer>().bounds.max.y;   // highest point of the rock
-        float padTop = spot.y + (top - spot.y) * 0.9f;                       // just under the peak = on the grass
+        float padTop = spot.y + (top - spot.y) * padHeight;   // changed (Jal): was 0.9, towers sank into the grass
 
         GameObject pad = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
         pad.name = "HillPad";
@@ -148,8 +152,7 @@ public class HillGenerator : MonoBehaviour
         pad.layer = 6;                                    // same layer as the floor, so placement clicks hit it
         pad.transform.SetParent(transform);
         pad.transform.position = new Vector3(spot.x, (spot.y + padTop) / 2f, spot.z);
-        pad.transform.localScale = new Vector3(r * 1.6f, (padTop - spot.y) / 2f, r * 1.6f);   // a bit smaller than the rock
-        Destroy(pad.GetComponent<Collider>());            // capsule = rounded top, swap it for a flat one
+        pad.transform.localScale = new Vector3(r * 1.8f, (padTop - spot.y) / 2f, r * 1.8f);
         pad.AddComponent<MeshCollider>();
         pad.GetComponent<MeshRenderer>().enabled = false; // invisible
 

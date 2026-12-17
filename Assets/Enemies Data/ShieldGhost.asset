@@ -18,7 +18,7 @@ MonoBehaviour:
   health: 10
   speed: 2
   damageToBase: 2
-  reward: 8
+  reward: 14
   isFlying: 0
   armor: 0
   shield: 15

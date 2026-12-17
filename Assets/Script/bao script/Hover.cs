@@ -3,10 +3,10 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using System.Collections;
 
-public class Hover : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
+public class Hover : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerClickHandler
 {
     Vector3 start;
-    Vector3 offset = new Vector3(0f, 80f,0f);
+    Vector3 offset = new Vector3(0f, 80f, 0f);
 
     Vector3 curr;
 
@@ -28,7 +28,7 @@ public class Hover : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
         StartCoroutine(TweenPosition(start, curr, 0.2f));
     }
 
-    public void OnPointerExit(PointerEventData eventData) 
+    public void OnPointerExit(PointerEventData eventData)
     {
         if (keyPress) { return; }
         if (Time.timeScale <= 0) { return; }
@@ -38,11 +38,11 @@ public class Hover : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
 
     public void startRoutine() 
     {
+        keyPress = true;   // moved up (Jal): keeps the card raised even if it was already up from hovering
         if (isup) { return; }
         if (Time.timeScale <= 0) { return; }
         curr = transform.position += offset;
         isup = true;
-        keyPress = true;
         StartCoroutine(TweenPosition(start, curr, 0.2f));
     }
 
@@ -52,6 +52,14 @@ public class Hover : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
         StartCoroutine(TweenPosition(curr, start, 0.2f));
         isup = false;
         keyPress = false;
+    }
+
+    // clicking a card picks that unit, same as pressing its number key (added by Jal)
+    public void OnPointerClick(PointerEventData eventData)
+    {
+        if (Time.timeScale <= 0) return;
+        InputManager im = FindAnyObjectByType<InputManager>();
+        if (im != null) im.selectUnit(transform.GetSiblingIndex());   // card 1 = slot 0, card 2 = slot 1...
     }
 
 
@@ -75,3 +83,4 @@ public class Hover : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
         transform.position = end;
     }
 }
+

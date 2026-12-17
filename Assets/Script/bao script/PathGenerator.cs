@@ -12,6 +12,8 @@ public class PathGenerator : MonoBehaviour
     [Header("Map")]
     public GameObject map;
     public float edgeInset = 1f;     // keeps path tiles off the map's edge (half a grid cell) - added by Gmo
+    public float bottomInset = 10f;   // added (Jal): keeps the path off the near edge so it stays above the card bar
+    public float topInset = 5f;       // added (Jal): keeps the path off the far edge, under the wave banner
     MeshRenderer mr;
     float map_length;
     float map_width;
@@ -87,10 +89,10 @@ public class PathGenerator : MonoBehaviour
         // (moved in by edgeInset so the path stays fully on the map - added by Gmo)
 
         float start_x = map.transform.position.x - map_length / 2 + edgeInset;
-        float start_z = map.transform.position.z + map_width / 2 - edgeInset;
+        float start_z = map.transform.position.z + map_width / 2 - topInset;      // changed (Jal): was edgeInset
 
         float end_x = map.transform.position.x + map_length / 2 - edgeInset;
-        float end_z = map.transform.position.z - map_width / 2 + edgeInset;
+        float end_z = map.transform.position.z - map_width / 2 + bottomInset;     // changed (Jal): was edgeInset
         
 
 
@@ -144,10 +146,10 @@ public class PathGenerator : MonoBehaviour
     {
         // same inset as makeGrid (added by Gmo)
         float start_x = map.transform.position.x - map_length / 2 + edgeInset;
-        float start_z = map.transform.position.z + map_width / 2 - edgeInset;
+        float start_z = map.transform.position.z + map_width / 2 - topInset;      // changed (Jal): must match makeGrid
 
         float end_x = map.transform.position.x + map_length / 2 - edgeInset;
-        float end_z = map.transform.position.z - map_width / 2 + edgeInset;
+        float end_z = map.transform.position.z - map_width / 2 + bottomInset;     // changed (Jal): must match makeGrid
 
         Vector3 start_pos = new Vector3(start_x, map.transform.position.y + 0.5f, start_z);
         Vector3 start_pos_z = new Vector3(start_x, map.transform.position.y + 0.5f, start_z);

@@ -9,6 +9,7 @@ public class GameManager : MonoBehaviour
     [Header("Coins (in-game, reset every run)")]
     public int startingCoins = 100;       // coins at the start of a run
     public int coinsPerWave = 25;         // bonus for clearing a wave
+    public int coinsPerWaveGrowth = 10;   // added (Jal): wave bonus grows by this much every wave
     public TMP_Text coinText;             // HUD text
 
     [Header("Base")]
@@ -79,7 +80,7 @@ public class GameManager : MonoBehaviour
     public void coinPerWave(int wave)
     {
         wavesCleared = wave;
-        AddCoins(coinsPerWave);
+        AddCoins(coinsPerWave + coinsPerWaveGrowth * (wave - 1));   // changed (Jal): wave 1 = 25, wave 5 = 65, wave 10 = 115
         if (wavesToWin > 0 && wave >= wavesToWin) endRun(true);   // survived every wave: victory
     }
 
@@ -169,7 +170,7 @@ public class GameManager : MonoBehaviour
 
     void UpdateHUD()
     {
-        if (coinText != null) coinText.text = "COINS: " + coins;
-        if (baseHealthText != null) baseHealthText.text = "BASE: " + baseHealth + "/" + maxBaseHealth;
+        if (coinText != null) coinText.text = coins.ToString();
+        if (baseHealthText != null) baseHealthText.text = baseHealth + "/" + maxBaseHealth;
     }
 }
