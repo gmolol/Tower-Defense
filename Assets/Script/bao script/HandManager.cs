@@ -46,22 +46,22 @@ public class HandManager : MonoBehaviour
         
     }
 
-    public void rand_n_addUnit()
+    public bool rand_n_addUnit()
     {
 
         if (Time.timeScale <= 0) 
         {
-            return;
+            return false;
         }
         // If have 5 unit in hand return
         if (unitList.Count > 4)
         {
-            return;
+            return false;
         }
         // if not enough coin then return
         if (!gameManager.TrySpendCoins(costStart))
         {
-            return;
+            return false;
         }
         UnitData curr = rollUnit();   // changed (Jal): odds depend on the wave
 
@@ -70,7 +70,7 @@ public class HandManager : MonoBehaviour
         rollCost.text = "COST: " + costStart.ToString();
         updInv();
 
-
+        return true;
     }
     
     // Picks a tier by wave odds, then a random unit inside that tier (added by Jal)
