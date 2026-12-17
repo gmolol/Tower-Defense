@@ -4798,6 +4798,7 @@ GameObject:
   - component: {fileID: 814786503}
   - component: {fileID: 814786502}
   - component: {fileID: 814786501}
+  - component: {fileID: 814786505}
   m_Layer: 6
   m_Name: PlayArea
   m_TagString: PlayableArea
@@ -4898,6 +4899,26 @@ Transform:
   m_Children: []
   m_Father: {fileID: 529259772}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &814786505
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 814786500}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7c799652bd6dcfc46be3c6b231e74154, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GroundPainter
+  darkGrass: {r: 0.13333334, g: 0.1882353, b: 0.13333334, a: 1}
+  midGrass: {r: 0.15686275, g: 0.21568628, b: 0.14901961, a: 1}
+  lightGrass: {r: 0.26666668, g: 0.3372549, b: 0.20392157, a: 1}
+  dirt: {r: 0.29411766, g: 0.25490198, b: 0.1764706, a: 1}
+  patchSize: 12
+  speckle: 0.25
+  dirtAmount: 0
+  pixelsPerUnit: 8
 --- !u!1 &842587959
 GameObject:
   m_ObjectHideFlags: 0
@@ -7175,6 +7196,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1229062925}
   - component: {fileID: 1229062926}
+  - component: {fileID: 1229062927}
   m_Layer: 0
   m_Name: WaveSpawner
   m_TagString: Untagged
@@ -7247,6 +7269,31 @@ MonoBehaviour:
   enemiesAlive: 0
   healthMultiplier: 1
   speedMultiplier: 1
+--- !u!114 &1229062927
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1229062924}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 24d702bd88299a4498539dd73f010800, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PathArrows
+  pathGenerator: {fileID: 0}
+  waveSpawner: {fileID: 0}
+  showSeconds: 0
+  firstWaveOnly: 1
+  arrowColor: {r: 1, g: 0.9, b: 0.55, a: 1}
+  outlineColor: {r: 0.18, g: 0.08, b: 0.22, a: 1}
+  outlineSize: 1.35
+  arrowSize: 1
+  spacing: 2.5
+  speed: 1.5
+  heightAboveRoad: 0.03
+  bounceAmount: 0.05
+  bounceSpeed: 1
 --- !u!1 &1235308166
 GameObject:
   m_ObjectHideFlags: 0
@@ -10322,9 +10369,9 @@ MonoBehaviour:
   - {fileID: 919132149155446097, guid: cb8d33e6be8f95041a6a190ac978fc1f, type: 3}
   - {fileID: 919132149155446097, guid: e4b3268c2f96fa34baaf91f26036d41e, type: 3}
   - {fileID: 919132149155446097, guid: 5d87384aba8dca54a85420eaee0b3760, type: 3}
-  plotCount: 9
+  plotCount: 14
   graveHeight: 1.2
-  monumentChance: 0.3
+  monumentChance: 0.15
   monumentBases:
   - {fileID: 919132149155446097, guid: e93574c29f7688c4789f1f03eb8aff0f, type: 3}
   - {fileID: 919132149155446097, guid: cb8d33e6be8f95041a6a190ac978fc1f, type: 3}
@@ -10334,6 +10381,57 @@ MonoBehaviour:
   - {fileID: 919132149155446097, guid: 3052e71892a55354097cf00dc30a9f90, type: 3}
   maxLevels: 4
   levelShrink: 0.8
+  fencePieces:
+  - {fileID: 919132149155446097, guid: 1b03113ae862c6e4c8d76ced2d291a62, type: 3}
+  - {fileID: 919132149155446097, guid: b2a695218ac49c14d9a75e97a1c9b997, type: 3}
+  fenceChance: 0.25
+  fenceHeight: 0.8
+  fenceFacingOffset: 0
+  landmarks:
+  - {fileID: 919132149155446097, guid: 2798e7448899d8048953da249ed05cde, type: 3}
+  - {fileID: 919132149155446097, guid: 5992a2db1ba2ee34bb146a3078949b29, type: 3}
+  landmarkCount: 2
+  landmarkHeight: 3
+  landmarkFacingOffset: 0
+  spawnCemetery: 1
+  yardBack: 2.2
+  yardFront: 7
+  yardHalfWidth: 4
+  yardFullness: 0.4
+  yardExtras:
+  - {fileID: 919132149155446097, guid: 1c6fddb476947dc42b97d9536b029f02, type: 3}
+  - {fileID: 919132149155446097, guid: e4499c833c034624fa25a922eefa3e71, type: 3}
+  yardExtraChance: 0.2
+  clutter: 1
+  clutterTint: {r: 0.4509804, g: 0.54901963, b: 0.34901962, a: 1}
+  grassTufts:
+  - {fileID: 919132149155446097, guid: 206b006db675e904ebb9dffcb1dc9367, type: 3}
+  grassHeight: 0.35
+  roadGrass: 0
+  openGrass: 20
+  treeBits:
+  - {fileID: 919132149155446097, guid: a96f4c3359201b344bcb8193fe7d79c2, type: 3}
+  - {fileID: 919132149155446097, guid: d7bfaed4de39d044f81bcb96c3be8830, type: 3}
+  - {fileID: 919132149155446097, guid: e2f88b9db0ed0804399a3e3c2ef72cf6, type: 3}
+  - {fileID: 919132149155446097, guid: e2636898a0acbca4f9598a4676a65e95, type: 3}
+  treeBitHeight: 0.9
+  treeBitChance: 0.5
+  candles:
+  - {fileID: 919132149155446097, guid: 4bd85c43be2f6d04ab59fe907fd77d7d, type: 3}
+  candleHeight: 0.55
+  candleChance: 0.3
+  graveDebris:
+  - {fileID: 919132149155446097, guid: 3255a0276ca2c1c4aa47f1255894c1ba, type: 3}
+  - {fileID: 919132149155446097, guid: 70d466cb9781d3147813c84b1da90ad1, type: 3}
+  debrisHeight: 0.65
+  debrisChance: 0.6
+  gatePumpkins:
+  - {fileID: 919132149155446097, guid: 74d8ac874049bca449c28e85683f5e3a, type: 3}
+  pumpkinHeight: 0.75
+  yardTools:
+  - {fileID: 919132149155446097, guid: 3b0b42a4076c35b4e97cbd1d9d6a48cc, type: 3}
+  toolHeight: 0.9
+  toolCount: 2
   lanternModel: {fileID: 919132149155446097, guid: 2869fcd5ff470e64ab955e5fd472ff05, type: 3}
   lanternSpacing: 8
   lanternOffset: 1.4
@@ -10343,9 +10441,11 @@ MonoBehaviour:
   trees:
   - {fileID: 919132149155446097, guid: 32ea721ebddfdc94db8a3798cc3eafa4, type: 3}
   - {fileID: 919132149155446097, guid: 783d4aae66aa0f4499518c1197911da4, type: 3}
-  treeCount: 30
+  - {fileID: 919132149155446097, guid: 783d4aae66aa0f4499518c1197911da4, type: 3}
+  - {fileID: 919132149155446097, guid: 783d4aae66aa0f4499518c1197911da4, type: 3}
+  treeCount: 45
   treeHeight: 3.5
-  edgeBand: 8
+  edgeBand: 10
   standingStones:
   - {fileID: 919132149155446097, guid: bb2c3ce1746a4534287caf18b5e281d1, type: 3}
   - {fileID: 919132149155446097, guid: fbbd4c782ad2f054ca05603102c4b355, type: 3}
@@ -10359,7 +10459,7 @@ MonoBehaviour:
   spawnStoneScale: 2
   spawnStoneFacingOffset: 0
   treeTint: {r: 0.35, g: 0.42, b: 0.4, a: 1}
-  graveTint: {r: 0.85, g: 0.85, b: 0.8, a: 1}
+  graveTint: {r: 1, g: 1, b: 1, a: 1}
   roadGap: 1.2
   maxTries: 400
   obstacleScale: 0.5
@@ -15718,7 +15818,7 @@ MonoBehaviour:
   lowHealthAt: 5
   shardsPerWave: 5
   summaryScreen: {fileID: 1143089918}
-  wavesToWin: 0
+  wavesToWin: 10
   victoryBonusShards: 20
   hurt: {fileID: 8300000, guid: 7368270e59a530142adf084ef90e64b5, type: 3}
   aus: {fileID: 2054048720}
@@ -15739,7 +15839,7 @@ AudioSource:
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 8300000, guid: 7368270e59a530142adf084ef90e64b5, type: 3}
   m_PlayOnAwake: 1
-  m_Volume: 1
+  m_Volume: 0.5
   m_Pitch: 1
   Loop: 0
   Mute: 0
@@ -15836,7 +15936,7 @@ AudioSource:
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 8300000, guid: adb2428027cd42b4fa5bdbc42e8034d5, type: 3}
   m_PlayOnAwake: 1
-  m_Volume: 1
+  m_Volume: 0.5
   m_Pitch: 1
   Loop: 1
   Mute: 0

@@ -1022,6 +1022,135 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 725500191}
   m_CullTransparentMesh: 1
+--- !u!1 &807530723
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 807530725}
+  - component: {fileID: 807530724}
+  m_Layer: 0
+  m_Name: MenuMusic
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!82 &807530724
+AudioSource:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 807530723}
+  m_Enabled: 1
+  serializedVersion: 4
+  OutputAudioMixerGroup: {fileID: 0}
+  m_audioClip: {fileID: 0}
+  m_Resource: {fileID: 8300000, guid: adb2428027cd42b4fa5bdbc42e8034d5, type: 3}
+  m_PlayOnAwake: 1
+  m_Volume: 0.3
+  m_Pitch: 1
+  Loop: 0
+  Mute: 0
+  Spatialize: 0
+  SpatializePostEffects: 0
+  Priority: 128
+  DopplerLevel: 1
+  MinDistance: 1
+  MaxDistance: 500
+  Pan2D: 0
+  rolloffMode: 0
+  BypassEffects: 0
+  BypassListenerEffects: 0
+  BypassReverbZones: 0
+  rolloffCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: 1
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  panLevelCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  spreadCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  reverbZoneMixCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+--- !u!4 &807530725
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 807530723}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &967391753
 GameObject:
   m_ObjectHideFlags: 0
@@ -2568,7 +2697,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::RoadPainter
   pathGenerator: {fileID: 35007555}
   roadMaterial: {fileID: 2100000, guid: 627052b6b38936b40bf7bb810ff42a5d, type: 2}
-  borderMaterial: {fileID: 0}
+  borderMaterial: {fileID: 2100000, guid: cea35569f52c9de49a31f4f527084712, type: 2}
   roadWidth: 1.4
   borderWidth: 0.2
 --- !u!1001 &2033177381
@@ -3114,6 +3243,41 @@ MonoBehaviour:
   monumentTops: []
   maxLevels: 3
   levelShrink: 0.85
+  fencePieces: []
+  fenceChance: 0.6
+  fenceHeight: 0.8
+  fenceFacingOffset: 0
+  landmarks: []
+  landmarkCount: 2
+  landmarkHeight: 3
+  landmarkFacingOffset: 0
+  spawnCemetery: 1
+  yardBack: 2.2
+  yardFront: 5
+  yardHalfWidth: 3.2
+  yardFullness: 0.75
+  yardExtras: []
+  yardExtraChance: 0.2
+  clutter: 1
+  clutterTint: {r: 0.75, g: 0.75, b: 0.75, a: 1}
+  grassTufts: []
+  grassHeight: 0.35
+  roadGrass: 0
+  openGrass: 20
+  treeBits: []
+  treeBitHeight: 0.45
+  treeBitChance: 0.5
+  candles: []
+  candleHeight: 0.3
+  candleChance: 0.3
+  graveDebris: []
+  debrisHeight: 0.35
+  debrisChance: 0.6
+  gatePumpkins: []
+  pumpkinHeight: 0.45
+  yardTools: []
+  toolHeight: 0.6
+  toolCount: 2
   lanternModel: {fileID: 919132149155446097, guid: 2869fcd5ff470e64ab955e5fd472ff05, type: 3}
   lanternSpacing: 8
   lanternOffset: 1.4
@@ -3292,3 +3456,4 @@ SceneRoots:
   - {fileID: 315091320}
   - {fileID: 1763608820}
   - {fileID: 1430428569}
+  - {fileID: 807530725}

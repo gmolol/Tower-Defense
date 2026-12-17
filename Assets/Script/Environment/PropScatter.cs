@@ -7,6 +7,14 @@ using UnityEngine;
 //  - grave plots (little rows of gravestones)
 //  - lanterns along the road (with a small warm light)
 //  - crooked pines, mostly near the map edges
+//  - iron fences around some grave plots, with a gap for a gate (Gmo)
+//  - a couple of big landmarks (crypt, obelisk) so each map has a centerpiece (Gmo)
+//  - a fenced cemetery around the spawn: the ghosts rise from here, the road leaves through a gate (Gmo)
+//  - small clutter placed NEXT TO things, so nothing looks random (Gmo):
+//      grass clumps and grass around hills, mushrooms/stumps/logs at tree bases,
+//      candles at graves, broken stones near grave plots, pumpkins at the cemetery gate,
+//      shovels inside the cemetery, and a few grass tufts out in the open
+//  - plots and landmarks pick the emptiest free spot, so the map fills evenly (Gmo)
 // Same "throw darts, reject bad spots" idea as HillGenerator.
 // ===================================================================
 public class PropScatter : MonoBehaviour
@@ -26,6 +34,49 @@ public class PropScatter : MonoBehaviour
     public GameObject[] monumentTops;         // finishing piece (crosses)
     public int maxLevels = 3;                 // tallest stack (including the top piece)
     [Range(0.5f, 1f)] public float levelShrink = 0.85f;   // each level is this much of the one below (0.85 = 85%)
+
+    [Header("Plot Fences")]                   // (Gmo)
+    public GameObject[] fencePieces;          // iron-fence, iron-fence-damaged
+    [Range(0f, 1f)] public float fenceChance = 0.6f;   // chance a grave plot gets a fence
+    public float fenceHeight = 0.8f;
+    public float fenceFacingOffset = 0f;      // set to 90 if the fence pieces point across the side instead of along it
+
+    [Header("Landmarks")]                     // (Gmo)
+    public GameObject[] landmarks;            // crypt-small, pillar-obelisk
+    public int landmarkCount = 2;
+    public float landmarkHeight = 3f;
+    public float landmarkFacingOffset = 0f;   // flip to 180 if the crypt's door faces away from the camera
+
+    [Header("Spawn Cemetery")]                // (Gmo)
+    public bool spawnCemetery = true;
+    public float yardBack = 2.2f;             // how far the yard reaches BEHIND the spawn
+    public float yardFront = 5f;              // how far it reaches along the road
+    public float yardHalfWidth = 3.2f;        // how far it reaches to each side of the road
+    [Range(0f, 1f)] public float yardFullness = 0.75f;   // chance each grave spot is used
+    public GameObject[] yardExtras;           // crypt-a, coffin-old: sometimes used instead of a gravestone
+    [Range(0f, 1f)] public float yardExtraChance = 0.2f;
+
+    [Header("Clutter (small props)")]         // (Gmo)
+    public bool clutter = true;
+    public Color clutterTint = new Color(0.75f, 0.75f, 0.75f);
+    public GameObject[] grassTufts;           // grass_large
+    public float grassHeight = 0.35f;
+    [Range(0f, 1f)] public float roadGrass = 0f;      // chance of a tuft at each spot along the road (0 = off)
+    public int openGrass = 20;                // grass CLUMPS (2-4 tufts each) in open ground
+    public GameObject[] treeBits;             // mushroom_redGroup, stump_old, trunk, log
+    public float treeBitHeight = 0.45f;       // clutter sizes are the prop's LONGEST side (so logs stay short)
+    [Range(0f, 1f)] public float treeBitChance = 0.5f;
+    public GameObject[] candles;              // candle-multiple
+    public float candleHeight = 0.3f;
+    [Range(0f, 1f)] public float candleChance = 0.3f;
+    public GameObject[] graveDebris;          // gravestone-debris, debris
+    public float debrisHeight = 0.35f;
+    [Range(0f, 1f)] public float debrisChance = 0.6f;
+    public GameObject[] gatePumpkins;         // pumpkin-carved
+    public float pumpkinHeight = 0.45f;
+    public GameObject[] yardTools;            // shovel-dirt
+    public float toolHeight = 0.6f;
+    public int toolCount = 2;
 
     [Header("Lanterns")]
     public GameObject lanternModel;
@@ -74,6 +125,18 @@ public class PropScatter : MonoBehaviour
     List<Vector3> usedSpots = new List<Vector3>();   // everything already placed (hills, rift, props)
     List<float> usedRadii = new List<float>();
 
+    // remembered for the clutter (Gmo)
+    List<Vector3> solidSpots = new List<Vector3>();  // trunks, graves, landmarks: clutter must not sit inside these
+    List<float> solidRadii = new List<float>();
+    List<Vector3> treeSpots = new List<Vector3>();
+    List<Vector3> graveSpots = new List<Vector3>();
+    List<Vector3> plotCenters = new List<Vector3>();
+    List<Vector3> yardSpots = new List<Vector3>();
+    List<Vector3> gateSpots = new List<Vector3>();   // where the road goes through the cemetery fence
+    List<Vector3> gateDirs = new List<Vector3>();    // the fence's direction there
+    List<Vector3> clutterSpots = new List<Vector3>();
+    Vector3 yardCenter;                              // middle of the spawn cemetery (pumpkins go on the outside of its gate)
+
     void Update()
     {
         if (built) return;
@@ -92,9 +155,12 @@ public class PropScatter : MonoBehaviour
 
         graveScale = graveHeight / measureHeight(gravestones[0]);   // needed by the spawn grave too
         placeSpawnGrave();
+        if (spawnCemetery) placeSpawnCemetery();  // (Gmo)
         placeLanterns();
+        placeLandmarks();                         // big pieces first, while there's still room (Gmo)
         placeGravePlots();
         placeTrees();
+        if (clutter) placeClutter();              // last, so it can sit next to everything else (Gmo)
     }
 
         // ===== walk along the road and drop a lantern every lanternSpacing units =====
@@ -191,7 +257,8 @@ public class PropScatter : MonoBehaviour
         GameObject startSphere = GameObject.Find("Start");
         if (startSphere != null) Destroy(startSphere);
 
-        claim(start, 2f);                         // keep other props away from the spawn
+        solid(start, 0.8f);                       // (Gmo) no clutter on the spawn mound
+        claim(start, spawnCemetery ? 1f : 2f);    // keep other props away from the spawn (smaller when the cemetery fills around it - Gmo)
         claim(stonePos, 1f);
     }
 
@@ -215,12 +282,14 @@ public class PropScatter : MonoBehaviour
         // one scale for every grave, based on the first one (put a normal standing gravestone first!)
         graveScale = graveHeight / measureHeight(gravestones[0]);
 
-        int made = 0, tries = 0;
-        while (made < plotCount && tries < maxTries)
+        for (int made = 0; made < plotCount; made++)
         {
-            tries++;
-            Vector3 center = randomSpot(2f);
-            if (blocked(center, 1.8f, roadGap)) continue;
+            // decide first if this plot gets a fence, because a fenced plot needs more room (Gmo)
+            bool fenced = fencePieces != null && fencePieces.Length > 0 && Random.value < fenceChance;
+            float room = fenced ? 2.6f : 1.8f;
+
+            // pick the emptiest of several free spots, so plots spread out instead of bunching up (Gmo)
+            if (!roomiestSpot(2f, room, roadGap, out Vector3 center)) break;   // map is full
 
             float facing = Random.Range(0f, 360f);
             Quaternion rot = Quaternion.Euler(0f, facing, 0f);
@@ -231,10 +300,338 @@ public class PropScatter : MonoBehaviour
                 float offset = (g - (count - 1) / 2f) * 0.9f;   // spread them in a centered row, 0.9 apart
                 Vector3 pos = center + rot * new Vector3(offset, 0f, 0f);
                 placeGrave(pos, facing, graveScale * Random.Range(0.85f, 1.15f));
+                graveSpots.Add(pos);                             // (Gmo) candles go here later
+                solid(pos, 0.4f);
+            }
+            plotCenters.Add(center);                             // (Gmo) broken stones go around here later
+
+            // rectangle around the row: as wide as the row plus a margin, a bit deeper than a grave (Gmo)
+            if (fenced)
+                placeFence(center, facing, (count - 1) * 0.45f + 0.8f, 0.9f);
+
+            claim(center, room);
+        }
+    }
+
+    // ===== iron fence around a grave plot (Gmo) =====
+    // walks the 4 sides of a rectangle and lines fence pieces up along each side.
+    // the middle piece of the front side is left out = the gate.
+    void placeFence(Vector3 center, float facing, float halfW, float halfD)
+    {
+        Quaternion rot = Quaternion.Euler(0f, facing, 0f);
+
+        // corners in the plot's own space (x = along the row, z = front/back), turned to match the plot
+        Vector3[] corners =
+        {
+            center + rot * new Vector3(-halfW, 0f, -halfD),   // front-left
+            center + rot * new Vector3( halfW, 0f, -halfD),   // front-right
+            center + rot * new Vector3( halfW, 0f,  halfD),   // back-right
+            center + rot * new Vector3(-halfW, 0f,  halfD),   // back-left
+        };
+
+        float scale = fenceHeight / measureHeight(fencePieces[0]);
+        float pieceLen = measureLength(fencePieces[0], out bool alongZ) * scale;
+
+        for (int side = 0; side < 4; side++)
+        {
+            Vector3 a = corners[side];
+            Vector3 b = corners[(side + 1) % 4];
+
+            // the front side (side 0) leaves its middle piece out = the gate
+            int pieces = Mathf.Max(1, Mathf.CeilToInt(Vector3.Distance(a, b) / pieceLen - 0.15f));
+            int gate = (side == 0 && pieces >= 2) ? pieces / 2 : -1;
+            fenceLine(a, b, scale, pieceLen, alongZ, gate, false);
+        }
+    }
+
+    // ===== fenced cemetery around the spawn (Gmo) =====
+    // a rectangle lined up with the first stretch of road:
+    //   forward = the way the ghosts walk first, side = across the road.
+    // graves fill both sides of the road inside it, and a fence goes around it.
+    // the gate is automatic: any fence piece that would sit on the road is skipped.
+    void placeSpawnCemetery()
+    {
+        Vector3 start = path[0];
+        start.y = map.max.y;
+
+        Vector3 forward = path[1] - path[0];
+        forward.y = 0f;
+        forward.Normalize();
+        Vector3 side = new Vector3(-forward.z, 0f, forward.x);     // 90 degrees from forward
+
+        // ----- 1. graves: rows along both sides of the road -----
+        for (float along = -yardBack + 0.8f; along <= yardFront - 0.8f; along += 1.1f)
+        {
+            for (int s = -1; s <= 1; s += 2)                         // left side, then right side
+            {
+                for (float across = 1.7f; across <= yardHalfWidth - 0.6f; across += 1.1f)
+                {
+                    if (Random.value > yardFullness) continue;       // leave some gaps so it looks natural
+
+                    Vector3 pos = start + forward * along + side * (s * across);
+                    pos += new Vector3(Random.Range(-0.15f, 0.15f), 0f, Random.Range(-0.15f, 0.15f));
+                    if (!onMap(pos, 0.5f)) continue;
+                    if (blocked(pos, 0.4f, 0.9f)) continue;          // the road may bend inside the yard
+
+                    // graves face the road, like an avenue
+                    float faceRoad = Quaternion.LookRotation(-side * s).eulerAngles.y;
+
+                    if (yardExtras != null && yardExtras.Length > 0 && Random.value < yardExtraChance)
+                        spawnScaled(yardExtras[Random.Range(0, yardExtras.Length)], pos,
+                                    faceRoad + Random.Range(-8f, 8f), graveScale, graveTint);
+                    else
+                        placeGrave(pos, faceRoad, graveScale * Random.Range(0.85f, 1.1f));
+
+                    claim(pos, 0.45f);
+                    solid(pos, 0.4f);                                // (Gmo)
+                    yardSpots.Add(pos);
+                }
+            }
+        }
+
+        // ----- 2. fence around the whole yard -----
+        if (fencePieces != null && fencePieces.Length > 0)
+        {
+            Vector3[] corners =
+            {
+                start - forward * yardBack - side * yardHalfWidth,   // back-left
+                start + forward * yardFront - side * yardHalfWidth,  // front-left
+                start + forward * yardFront + side * yardHalfWidth,  // front-right
+                start - forward * yardBack + side * yardHalfWidth,   // back-right
+            };
+
+            float scale = fenceHeight / measureHeight(fencePieces[0]);
+            float pieceLen = measureLength(fencePieces[0], out bool alongZ) * scale;
+
+            for (int i = 0; i < 4; i++)
+                fenceLine(corners[i], corners[(i + 1) % 4], scale, pieceLen, alongZ, -1, true);
+        }
+
+        // keep everything else out of the yard: a circle in the middle + the 4 corners
+        Vector3 middle = start + forward * (yardFront - yardBack) / 2f;
+        yardCenter = middle;
+        claim(middle, Mathf.Max(yardHalfWidth, (yardFront + yardBack) / 2f));
+        claim(start - forward * yardBack - side * yardHalfWidth, 1f);
+        claim(start + forward * yardFront - side * yardHalfWidth, 1f);
+        claim(start + forward * yardFront + side * yardHalfWidth, 1f);
+        claim(start - forward * yardBack + side * yardHalfWidth, 1f);
+    }
+
+    // ===== a straight line of fence pieces from a to b (Gmo) =====
+    // gateIndex: which piece to leave out (-1 = none).
+    // skipBlocked: also leave out pieces that land on the road, off the map, or inside a hill.
+    void fenceLine(Vector3 a, Vector3 b, float scale, float pieceLen, bool alongZ, int gateIndex, bool skipBlocked)
+    {
+        Vector3 dir = b - a;
+        float len = dir.magnitude;
+        dir /= len;
+
+        int n = Mathf.Max(1, Mathf.CeilToInt(len / pieceLen - 0.15f));
+        float yaw = Quaternion.LookRotation(dir).eulerAngles.y + (alongZ ? 0f : -90f) + fenceFacingOffset;
+
+        for (int i = 0; i < n; i++)
+        {
+            if (i == gateIndex) continue;
+
+            Vector3 mid = a + dir * (len * (i + 0.5f) / n);
+            if (skipBlocked)
+            {
+                if (!onMap(mid, 0.3f)) continue;
+                if (onRoad(mid, 1.1f)) { gateSpots.Add(mid); gateDirs.Add(dir); continue; }   // road goes through = gate (Gmo)
+                if (inHill(mid)) continue;
             }
 
-            claim(center, 1.8f);
-            made++;
+            GameObject prefab = fencePieces[Random.Range(0, fencePieces.Length)];
+            GameObject piece = spawnScaled(prefab, mid, yaw, scale, graveTint);
+
+            // the model's pivot may be at one end, so slide its real center onto the spot
+            Vector3 c = piece.GetComponentInChildren<Renderer>().bounds.center;
+            piece.transform.position += new Vector3(mid.x - c.x, 0f, mid.z - c.z);
+
+            solid(mid, Mathf.Max(0.4f, pieceLen * 0.5f));       // clutter stays off the fence line (Gmo)
+        }
+    }
+
+    // is this spot within dist of the road's center line? (road half-width is 0.9) (Gmo)
+    bool onRoad(Vector3 p, float dist)
+    {
+        for (int i = 0; i < path.Count - 1; i++)
+            if (distanceToSegment(p, path[i], path[i + 1]) < dist) return true;
+        return false;
+    }
+
+    // is this spot inside a hill? (Gmo)
+    bool inHill(Vector3 p)
+    {
+        for (int i = 0; i < hillGenerator.hillCenters.Count; i++)
+        {
+            Vector3 d = p - hillGenerator.hillCenters[i];
+            d.y = 0f;
+            if (d.magnitude < hillGenerator.hillRadii[i]) return true;
+        }
+        return false;
+    }
+
+    // is this spot on the ground (with a margin from the edge)?
+    bool onMap(Vector3 p, float margin)
+    {
+        return p.x > map.min.x + margin && p.x < map.max.x - margin &&
+               p.z > map.min.z + margin && p.z < map.max.z - margin;
+    }
+
+    // ===== small props, each one placed next to something it belongs with (Gmo) =====
+    void placeClutter()
+    {
+        // 1. grass tufts along both edges of the road
+        for (int i = 0; i < path.Count - 1; i++)
+        {
+            Vector3 a = path[i], b = path[i + 1];
+            Vector3 dir = b - a; dir.y = 0f;
+            float len = dir.magnitude;
+            if (len < 0.01f) continue;
+            dir /= len;
+            Vector3 side = new Vector3(-dir.z, 0f, dir.x);
+
+            for (float t = 0f; t < len; t += 1.3f)
+                for (int s = -1; s <= 1; s += 2)
+                    if (Random.value < roadGrass)
+                        putClutter(grassTufts, a + dir * t + side * (s * Random.Range(1.15f, 1.6f)), grassHeight, clutterTint);
+        }
+
+        // 2. grass tufts around the bottom of each hill
+        for (int i = 0; i < hillGenerator.hillCenters.Count; i++)
+        {
+            int n = Random.Range(3, 7);
+            for (int k = 0; k < n; k++)
+                putClutter(grassTufts, ring(hillGenerator.hillCenters[i], hillGenerator.hillRadii[i] + 0.2f, hillGenerator.hillRadii[i] + 0.8f),
+                           grassHeight, clutterTint);
+        }
+
+        // 3. mushrooms, stumps and logs at tree bases
+        foreach (Vector3 tree in treeSpots)
+            if (Random.value < treeBitChance)
+                putClutter(treeBits, ring(tree, 0.8f, 1.4f), treeBitHeight, clutterTint);
+
+        // 4. candles next to graves (grave plots and the cemetery)
+        foreach (Vector3 grave in graveSpots)
+            if (Random.value < candleChance)
+                putClutter(candles, ring(grave, 0.6f, 0.75f), candleHeight, Color.white);
+        foreach (Vector3 grave in yardSpots)
+            if (Random.value < candleChance)
+                putClutter(candles, ring(grave, 0.6f, 0.75f), candleHeight, Color.white);
+
+        // 5. broken old gravestones scattered around grave plots
+        foreach (Vector3 plot in plotCenters)
+            if (Random.value < debrisChance)
+            {
+                int n = Random.Range(1, 3);
+                for (int k = 0; k < n; k++)
+                    putClutter(graveDebris, ring(plot, 1.4f, 2.2f), debrisHeight, graveTint);
+            }
+
+        // 6. pumpkins on both sides of the cemetery gate, just OUTSIDE the fence
+        for (int i = 0; i < gateSpots.Count && i < 2; i++)   // only the first 2 gate spots get pumpkins
+        {
+            Vector3 along = gateDirs[i];
+            Vector3 outward = new Vector3(-along.z, 0f, along.x);           // 90 degrees from the fence
+            Vector3 toGate = gateSpots[i] - yardCenter;
+            if (Vector3.Dot(outward, toGate) < 0f) outward = -outward;    // make it point away from the yard
+
+            Vector3 front = gateSpots[i] + outward * 0.9f;
+            putClutter(gatePumpkins, front + along * 1.0f, pumpkinHeight, Color.white);
+            putClutter(gatePumpkins, front - along * 1.0f, pumpkinHeight, Color.white);
+        }
+
+        // 7. shovels next to a few graves inside the cemetery (freshly dug)
+        for (int k = 0; k < toolCount && yardSpots.Count > 0; k++)
+            putClutter(yardTools, ring(yardSpots[Random.Range(0, yardSpots.Count)], 0.5f, 0.7f), toolHeight, clutterTint);
+
+        // 8. small CLUMPS of grass out in the open (real grass grows in patches, not evenly)
+        for (int k = 0; k < openGrass; k++)
+        {
+            Vector3 spot = randomSpot(1f);
+            if (blocked(spot, 0.4f, 1.1f)) continue;        // stays out of plots, the cemetery, the rift circle
+
+            int tufts = Random.Range(2, 5);                  // 2-4 tufts packed together
+            for (int t = 0; t < tufts; t++)
+                putClutter(grassTufts, ring(spot, 0f, 0.5f), grassHeight, clutterTint, 0.2f);
+        }
+    }
+
+    // place one random prop from the set, if the spot is free (Gmo)
+    // size = the prop's LONGEST side, not its height, so a flat log comes out as long as
+    // a stump is tall, instead of being stretched until it's 0.9 tall (and 4 units long)
+    void putClutter(GameObject[] set, Vector3 pos, float size, Color tint, float gap = 0.35f)
+    {
+        if (set == null || set.Length == 0) return;
+        pos.y = map.max.y;
+
+        GameObject prefab = set[Random.Range(0, set.Length)];
+        float scale = size * Random.Range(0.8f, 1.25f) / measureSize(prefab);
+
+        // how far this prop reaches from its center, so longer ones need more room
+        float reach = measureSize(prefab) * scale * 0.5f;
+        if (!clutterFree(pos, Mathf.Max(gap, reach))) return;
+
+        spawnScaled(prefab, pos, Random.Range(0f, 360f), scale, tint, false);
+        clutterSpots.Add(pos);
+    }
+
+    // clutter can go here: on the map, off the road, not inside a hill/tree/grave, not on other clutter (Gmo)
+    bool clutterFree(Vector3 p, float gap)
+    {
+        if (!onMap(p, 0.4f)) return false;
+        if (onRoad(p, 1.05f)) return false;
+        if (inHill(p)) return false;
+
+        for (int i = 0; i < solidSpots.Count; i++)
+        {
+            Vector3 d = p - solidSpots[i]; d.y = 0f;
+            if (d.magnitude < solidRadii[i] + gap * 0.5f) return false;   // bigger props keep more distance
+        }
+        for (int i = 0; i < clutterSpots.Count; i++)
+        {
+            Vector3 d = p - clutterSpots[i]; d.y = 0f;
+            if (d.magnitude < gap) return false;
+        }
+        return true;
+    }
+
+    // random point in a ring around center (between minR and maxR away) (Gmo)
+    Vector3 ring(Vector3 center, float minR, float maxR)
+    {
+        float angle = Random.Range(0f, Mathf.PI * 2f);
+        float r = Random.Range(minR, maxR);
+        return center + new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * r;
+    }
+
+    // remember something clutter must stay out of (Gmo)
+    void solid(Vector3 spot, float radius)
+    {
+        solidSpots.Add(spot);
+        solidRadii.Add(radius);
+    }
+
+    // ===== a couple of big centerpieces (crypt, obelisk), away from the road (Gmo) =====
+    void placeLandmarks()
+    {
+        if (landmarks == null || landmarks.Length == 0) return;
+
+        int first = Random.Range(0, landmarks.Length);     // random starting landmark each game
+        for (int made = 0; made < landmarkCount; made++)
+        {
+            // the emptiest free spot, so landmarks land in open areas (Gmo)
+            if (!roomiestSpot(7f, 2.2f, roadGap + 1f, out Vector3 spot)) break;
+
+            // go around the list from a random start: no repeats until every landmark is used
+            GameObject prefab = landmarks[(first + made) % landmarks.Length];
+
+            // roughly face the camera (which looks toward +z), so the front is visible
+            float yaw = 180f + Random.Range(-35f, 35f) + landmarkFacingOffset;
+            spawn(prefab, spot, yaw, landmarkHeight * Random.Range(0.9f, 1.1f), graveTint);
+
+            claim(spot, 2.2f);
+            solid(spot, 1.6f);                                   // (Gmo)
         }
     }
 
@@ -285,6 +682,8 @@ public class PropScatter : MonoBehaviour
 
             spawn(trees[Random.Range(0, trees.Length)], spot, Random.Range(0f, 360f), treeHeight * Random.Range(0.8f, 1.3f), treeTint);
             claim(spot, 1.2f);
+            solid(spot, 0.6f);                                   // (Gmo)
+            treeSpots.Add(spot);
             made++;
         }
     }
@@ -294,13 +693,14 @@ public class PropScatter : MonoBehaviour
     // ===========
 
     // place a model scaled to a target height (trees, lanterns)
-    GameObject spawn(GameObject prefab, Vector3 pos, float yRot, float targetHeight, Color tint)
+    GameObject spawn(GameObject prefab, Vector3 pos, float yRot, float targetHeight, Color tint, bool blocksChampion = true)
     {
-        return spawnScaled(prefab, pos, yRot, targetHeight / measureHeight(prefab), tint);
+        return spawnScaled(prefab, pos, yRot, targetHeight / measureHeight(prefab), tint, blocksChampion);
     }
 
     // place a model with an exact scale factor (graves - keeps their sizes relative to each other)
-    GameObject spawnScaled(GameObject prefab, Vector3 pos, float yRot, float scale, Color tint)
+    // blocksChampion = false for tiny clutter, so the champion can walk over grass and candles (Gmo)
+    GameObject spawnScaled(GameObject prefab, Vector3 pos, float yRot, float scale, Color tint, bool blocksChampion = true)
     {
         GameObject obj = Instantiate(prefab, pos, prefab.transform.rotation, transform);
         obj.transform.localScale *= scale;
@@ -312,6 +712,7 @@ public class PropScatter : MonoBehaviour
         foreach (Renderer rend in obj.GetComponentsInChildren<Renderer>())
             foreach (Material m in rend.materials)
                 m.color *= tint;
+        if (!blocksChampion) return obj;
         // added (Jal): remember this prop's footprint so the champion walks around it
         Bounds b = obj.GetComponentInChildren<Renderer>().bounds;
         foreach (Renderer rend in obj.GetComponentsInChildren<Renderer>()) b.Encapsulate(rend.bounds);
@@ -322,12 +723,42 @@ public class PropScatter : MonoBehaviour
     }
 
     // how tall is this model at its normal size?
+    // remembered after the first time, since clutter asks about the same few models hundreds of times (Gmo)
+    Dictionary<GameObject, float> heights = new Dictionary<GameObject, float>();
     float measureHeight(GameObject prefab)
     {
+        if (heights.TryGetValue(prefab, out float known)) return known;
+
         GameObject temp = Instantiate(prefab);
         float h = temp.GetComponentInChildren<Renderer>().bounds.size.y;
         Destroy(temp);
-        return Mathf.Max(h, 0.001f);       // never divide by zero
+        h = Mathf.Max(h, 0.001f);          // never divide by zero
+        heights[prefab] = h;
+        return h;
+    }
+
+    // longest side of this model in any direction (Gmo), remembered like measureHeight
+    Dictionary<GameObject, float> sizes = new Dictionary<GameObject, float>();
+    float measureSize(GameObject prefab)
+    {
+        if (sizes.TryGetValue(prefab, out float known)) return known;
+
+        GameObject temp = Instantiate(prefab);
+        Vector3 v = temp.GetComponentInChildren<Renderer>().bounds.size;
+        Destroy(temp);
+        float m = Mathf.Max(v.x, Mathf.Max(v.y, v.z), 0.001f);
+        sizes[prefab] = m;
+        return m;
+    }
+
+    // how long is this model's longest flat side? alongZ = true if that side runs along z (Gmo)
+    float measureLength(GameObject prefab, out bool alongZ)
+    {
+        GameObject temp = Instantiate(prefab);
+        Vector3 size = temp.GetComponentInChildren<Renderer>().bounds.size;
+        Destroy(temp);
+        alongZ = size.z > size.x;
+        return Mathf.Max(Mathf.Max(size.x, size.z), 0.001f);
     }
 
     Vector3 randomSpot(float margin)
@@ -336,6 +767,41 @@ public class PropScatter : MonoBehaviour
             Random.Range(map.min.x + margin, map.max.x - margin),
             map.max.y,
             Random.Range(map.min.z + margin, map.max.z - margin));
+    }
+
+    // ===== "best of several darts" (Gmo) =====
+    // throws darts until it has a few FREE spots, then keeps the one farthest from everything
+    // already placed. one dart = pure luck (things can bunch up and leave holes);
+    // best of 12 = things spread out and fill the empty areas first.
+    bool roomiestSpot(float margin, float radius, float roadDist, out Vector3 best)
+    {
+        best = Vector3.zero;
+        float bestRoom = -1f;
+        int found = 0;
+
+        for (int tries = 0; tries < maxTries && found < 12; tries++)
+        {
+            Vector3 spot = randomSpot(margin);
+            if (blocked(spot, radius, roadDist)) continue;
+            found++;
+
+            // room = distance to the edge of the nearest thing already placed
+            // (the map edge counts too, otherwise everything would pick the empty corners)
+            float room = distanceToEdge(spot);
+            for (int i = 0; i < usedSpots.Count; i++)
+            {
+                Vector3 d = spot - usedSpots[i];
+                d.y = 0f;
+                room = Mathf.Min(room, d.magnitude - usedRadii[i]);
+            }
+
+            if (room > bestRoom)
+            {
+                bestRoom = room;
+                best = spot;
+            }
+        }
+        return found > 0;
     }
 
     // too close to the road, or overlapping something already placed?

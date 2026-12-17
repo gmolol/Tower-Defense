@@ -139,7 +139,7 @@ public class TowerAttack : MonoBehaviour
     // ===================================
     void Attack(Enemy target)
     {
-        audioSource.PlayOneShot(stat.ac);
+        if (GameManager.Instance != null) audioSource.PlayOneShot(stat.ac, 0.4f);   // 40% volume, and no attack sounds in the menu (Gmo)
         Vector3 origin = transform.position + Vector3.up * firePointHeight;
         Vector3 dir = Flat(target.transform.position - transform.position).normalized;
         Quaternion face = dir == Vector3.zero ? transform.rotation : Quaternion.LookRotation(dir);
