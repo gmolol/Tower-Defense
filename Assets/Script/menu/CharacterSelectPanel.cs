@@ -86,7 +86,7 @@ public class CharacterSelectPanel : MonoBehaviour
     void AddTestCoins() => Wallet.Add(100);
 
     [ContextMenu("Debug: Reset Coins and Unlocks")]
-    void ResetProgress()
+    public void ResetProgress()   // changed (Jal): PersistentUI calls this on every launch
     {
         PlayerPrefs.DeleteKey(PickKey);
         Wallet.Reset();

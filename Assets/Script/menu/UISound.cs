@@ -87,7 +87,6 @@ public class UISound : MonoBehaviour
         if (clip == null) return;
         lastPlayedFrame = Time.frameCount;
         src.pitch = Random.Range(0.95f, 1.05f);   // small variation so repeats don't sound robotic
-        src.PlayOneShot(clip, volume);
         src.PlayOneShot(clip, volume * this.volume);
     }
 }

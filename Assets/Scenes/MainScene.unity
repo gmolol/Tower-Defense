@@ -15823,7 +15823,7 @@ MonoBehaviour:
   hurt: {fileID: 8300000, guid: 7368270e59a530142adf084ef90e64b5, type: 3}
   aus: {fileID: 2054048720}
   ausbg: {fileID: 2054048721}
-  musik: {fileID: 8300000, guid: adb2428027cd42b4fa5bdbc42e8034d5, type: 3}
+  musik: {fileID: 8300000, guid: c4812063944d04e12b3a2e654caea3d5, type: 3}
   cam: {fileID: 0}
   healthWarn: {fileID: 1170864194}
 --- !u!82 &2054048720
@@ -15934,7 +15934,7 @@ AudioSource:
   serializedVersion: 4
   OutputAudioMixerGroup: {fileID: -871404326056905489, guid: 9c612f09bc34945c68bec89b2d3e69ee, type: 2}
   m_audioClip: {fileID: 0}
-  m_Resource: {fileID: 8300000, guid: adb2428027cd42b4fa5bdbc42e8034d5, type: 3}
+  m_Resource: {fileID: 8300000, guid: c4812063944d04e12b3a2e654caea3d5, type: 3}
   m_PlayOnAwake: 1
   m_Volume: 0.5
   m_Pitch: 1

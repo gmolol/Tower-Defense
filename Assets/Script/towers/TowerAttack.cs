@@ -216,7 +216,9 @@ public class TowerAttack : MonoBehaviour
         GameObject fx = newShape && shapeChangeEffect != null ? shapeChangeEffect : levelUpEffect;
         if (fx != null) Destroy(Instantiate(fx, transform.position + Vector3.up * 1.2f, Quaternion.identity), 2f);   // changed (Jal): above the head, not inside the model
         Debug.Log($"{name} upgraded, effect: {(fx != null ? fx.name : "NONE")}");   // temporary check
+        UISound.Play(s => newShape ? s.shapeChange : s.upgrade);
         return true;
+        
     }
     
     // Gives back part of what was spent and removes the tower

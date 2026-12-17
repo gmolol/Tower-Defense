@@ -36,11 +36,12 @@ public class CharacterCard : MonoBehaviour
         StopAllCoroutines();
         bool unlocked = data.IsUnlocked;
 
-        portrait.color = unlocked ? Color.white : lockedTint;
-        if (livePortrait != null) livePortrait.color = unlocked ? Color.white : lockedTint;
+        bool lit = unlocked || data.unlockCost == 0;   // added (Jal): free champions never show as a silhouette
+        portrait.color = lit ? Color.white : lockedTint;
+        if (livePortrait != null) livePortrait.color = lit ? Color.white : lockedTint;
         if (lockIcon != null) lockIcon.SetActive(!unlocked);
 
-        if (!unlocked) pickLabel.text = data.unlockCost == 0 ? "UNLOCK FREE" : "BUY " + data.unlockCost;
+        if (!unlocked) pickLabel.text = data.unlockCost == 0 ? "FREE" : "BUY " + data.unlockCost;
         else pickLabel.text = picked ? "PICKED" : "PICK";
 
         pickButton.interactable = !(unlocked && picked);

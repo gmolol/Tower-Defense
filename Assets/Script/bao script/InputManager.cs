@@ -411,6 +411,7 @@ public class InputManager : MonoBehaviour
                 GameObject tower = Instantiate(unitList[index].unitModel, hitPos + yOffset, Quaternion.identity);
                 tower.GetComponent<UnitStat>().initializeUnit(unitList[index]);
                 tower.tag = "Towers";
+                UISound.Play(s => s.place);
 
                 createRange(tower.transform, tower.GetComponent<UnitStat>().range, yOffset);
                 tower.transform.GetChild(0).gameObject.SetActive(false);

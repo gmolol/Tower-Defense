@@ -217,6 +217,7 @@ public class WaveSpawner : MonoBehaviour
     // Wave Helper
     void startWave()
     {
+        UISound.Play(s => s.waveStart);
         onBreak = false;
         waitingForPlayer = false;
         currentWave++;

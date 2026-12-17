@@ -4,6 +4,7 @@ using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 using static UnityEngine.Rendering.DebugUI;
+using TMPro;
 
 // Holds the Settings and Character Select panels; survives scene changes
 public class PersistentUI : MonoBehaviour
@@ -16,6 +17,35 @@ public class PersistentUI : MonoBehaviour
     public SettingsPanel settings;
     //[SerializeField] AudioMixer mixer;
     float prevTimeScale = 1f;
+
+
+    [Header("Pause menu (added by Jal)")]
+    public string menuScene = "MainMenu";
+    public TMP_Text exitLabel;          // text on the Exit button
+    public GameObject restartButton;    // optional, hidden on the main menu
+
+    bool InMenu => SceneManager.GetActiveScene().name == menuScene;
+
+    // Exit button: back to the main menu during a game, quits the game from the main menu
+    public void ExitButton()
+    {
+        if (!InMenu) { SceneFader.Instance.Load(menuScene); return; }   // fades out, unpauses, loads the menu
+#if UNITY_EDITOR
+        UnityEditor.EditorApplication.isPlaying = false;
+#else
+        Application.Quit();
+#endif
+    }
+
+    // Restart button: reloads the current run
+    public void Restart() => SceneFader.Instance.Load(SceneManager.GetActiveScene().name);
+
+    // relabel/hide pause-menu buttons for the scene we're in
+    void RefreshMenuButtons()
+    {
+        if (exitLabel != null) exitLabel.text = InMenu ? "Quit Game" : "Main Menu";
+        if (restartButton != null) restartButton.SetActive(!InMenu);
+    }
 
     // Spawns the prefab from Resources before any scene loads, so it exists in every scene
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
@@ -54,8 +84,11 @@ public class PersistentUI : MonoBehaviour
 
     void Start()
     {
-        settings.ApplySaved(); // apply saved volume at launch, even if the panel is never opened
-        GetComponentInChildren<CharacterSelectPanel>(true)?.LoadPick();   // restore the last picked champion
+        settings.ApplySaved();   // volume settings are kept between launches
+
+        // changed (Jal): fresh start every launch: no shards, champions locked, nothing picked
+        CharacterSelectPanel panel = GetComponentInChildren<CharacterSelectPanel>(true);
+        if (panel != null) panel.ResetProgress();
     }
 
     // Esc toggles settings, which doubles as a pause menu in-game
