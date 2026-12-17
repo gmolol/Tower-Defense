@@ -12,6 +12,8 @@ public class DioramaSpawner : MonoBehaviour
     public bool randomLevels = true;             // start towers at random upgrade levels
     public float interval = 1.5f;                // seconds between enemies
     public float championScale = 1.3f;           // champion stands out from the towers
+    public float championAhead = 2f;   // added (Jal): how far in front of the rift the champion stands (along the path)
+    public float championSide = 0f;    // added (Jal): shift left/right off the road center (0 = middle of the road)
 
     List<Vector3> path;
     List<Vector3> used;
@@ -75,6 +77,7 @@ public class DioramaSpawner : MonoBehaviour
     }
 
     // Shows the picked champion guarding the end of the path; swaps when the pick changes
+    // Shows the picked champion guarding the rift in combat stance; swaps when the pick changes
     void UpdateChampion()
     {
         if (PlayerSelection.character == shownChampion) return;
@@ -82,19 +85,23 @@ public class DioramaSpawner : MonoBehaviour
         if (champion != null) Destroy(champion);
         if (shownChampion == null || shownChampion.prefab == null) return;
 
+        // changed (Jal): stand on the path in front of the rift, facing the ghosts coming down it
         Vector3 end = path[path.Count - 1];
-        Vector3 spot = end;
-        foreach (Vector3 s in sides)
-            if (Free(end + s)) { spot = end + s; break; }
+        Vector3 toPath = path[path.Count - 2] - end; toPath.y = 0f;
+        toPath.Normalize();
+        Vector3 side = Vector3.Cross(Vector3.up, toPath);
+        Vector3 spot = end + toPath * championAhead + side * championSide;
 
-        Vector3 look = path[path.Count - 2] - end; look.y = 0f;
-        champion = Instantiate(shownChampion.prefab, new Vector3(spot.x, ground.max.y, spot.z), Quaternion.LookRotation(look));
+        champion = Instantiate(shownChampion.prefab, new Vector3(spot.x, ground.max.y, spot.z), Quaternion.LookRotation(toPath));
         champion.transform.localScale *= championScale;
 
-        // keep idling while a menu panel pauses the game
-        foreach (Animator a in champion.GetComponentsInChildren<Animator>()) a.updateMode = AnimatorUpdateMode.UnscaledTime;
+        // keep animating while a menu panel pauses the game, and start in the combat stance
+        foreach (Animator a in champion.GetComponentsInChildren<Animator>())
+        {
+            a.updateMode = AnimatorUpdateMode.UnscaledTime;
+            a.Play("Ready", 0, 0f);
+        }
     }
-
     // On the board, not on the road, not on another tower
     bool Free(Vector3 spot)
     {

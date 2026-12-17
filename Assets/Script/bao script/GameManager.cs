@@ -67,7 +67,10 @@ public class GameManager : MonoBehaviour
         startingCoin();
         UpdateHUD();
 
-        ausbg.PlayOneShot(musik);
+        // changed (Jal): PlayOneShot plays once; a looping clip keeps going
+        ausbg.clip = musik;
+        ausbg.loop = true;
+        ausbg.Play();
     }
 
     // ===================================
