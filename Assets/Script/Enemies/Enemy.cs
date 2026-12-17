@@ -31,6 +31,9 @@ public class Enemy : MonoBehaviour
     int targetIndex = 0;
     public float distanceTravelled;      // added: how far along the path (towers use it for First/Last)
     bool dead = false;                   // added: stops die() running twice when several attacks land in one frame
+    public float riseDepth = 1.5f;       // how far underground walkers start (Gmo)
+    HitFlash hitFlash;                   // flashes the ghost red when it's hit (Gmo)
+    public static GameObject soulEffect; // set by WaveSpawner: rising soul particles on death (Gmo)
 
     // healthMultiplier comes from WaveSpawner (wave 1 = 1.0, wave 2 = 1.1, ...)
     public void initializeEnemy(EnemyData ed, List<Vector3> path, float healthMultiplier = 1f)
@@ -52,6 +55,12 @@ public class Enemy : MonoBehaviour
 
         targetIndex = 0;
         transform.position = waypoints[0];
+
+        // rise from the grave (Gmo): walkers start underground, below the first path point.
+        // Update() walks them toward waypoint 0 first, which is straight up = they climb out.
+        if (!isFlying) transform.position += Vector3.down * riseDepth;
+
+        hitFlash = gameObject.AddComponent<HitFlash>();          // red flash + puff when hit (Gmo)
     }
 
     void Update()
@@ -107,6 +116,7 @@ public class Enemy : MonoBehaviour
         }
 
         showDamage(hitSize, hitShield);    // floating damage number
+        if (hitFlash != null) hitFlash.hit();   // red flash + puff (Gmo)
 
         health -= amount;
         if (health <= 0)
@@ -148,6 +158,14 @@ public class Enemy : MonoBehaviour
             // coin pop: gold "+reward" rises slowly and straight up from above the ghost
             Vector3 popAt = new Vector3(transform.position.x, getTop() + 0.3f, transform.position.z);
             FloatingText.spawn($"+{reward}", popAt, new Color(1f, 0.85f, 0.2f), 5f, Vector3.up * 1.2f, 0f, 1.2f);
+
+            // its soul rises out of the body (Gmo)
+            if (soulEffect != null)
+            {
+                float middle = (transform.position.y + getTop()) / 2f;
+                Vector3 soulAt = new Vector3(transform.position.x, middle, transform.position.z);
+                Destroy(Instantiate(soulEffect, soulAt, Quaternion.identity), 3f);   // cleaned up after 3 seconds
+            }
         }
         Debug.Log(enemyName + " died");
         Destroy(gameObject);
@@ -155,8 +173,25 @@ public class Enemy : MonoBehaviour
 
     void reachEnd()
     {
-        GameManager.Instance?.damageBase(damageToBase);  // added: hurt the base (skipped in the menu)
+        if (GameManager.Instance == null)            // menu diorama: just vanish like before
+        {
+            Destroy(gameObject);
+            return;
+        }
+
+        GameManager.Instance.damageBase(damageToBase);   // added: hurt the base
         Debug.Log(enemyName + " reached the base");
-        Destroy(gameObject);
+
+        // ===== get sucked into the rift instead of vanishing (Gmo) =====
+        dead = true;                                      // towers' hits are ignored from now on
+        Vector3 riftCenter = waypoints[waypoints.Count - 1];
+        waypoints = null;                                 // stops Update() walking
+
+        StunAura aura = GetComponent<StunAura>();         // Debuff Ghost: stop its puffing so it can shrink
+        if (aura != null) aura.enabled = false;
+        if (hitFlash != null) hitFlash.enabled = false;   // so a last-second flash can't undo the shrinking
+
+        SuckIntoRift suck = gameObject.AddComponent<SuckIntoRift>();
+        suck.riftCenter = riftCenter;                     // SuckIntoRift deletes the ghost when it's done
     }
 }

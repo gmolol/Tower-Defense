@@ -6822,9 +6822,10 @@ MonoBehaviour:
   waitBeforeFirstWave: 1
   waitEveryWave: 0
   startButton: {fileID: 0}
-  deathPopEffect: {fileID: 4034487541610432155, guid: 149e7988a5b2a654b876f7fa19cf74b1, type: 3}
+  deathPopEffect: {fileID: 0}
   bossFont: {fileID: 11400000, guid: d2aab2cbf81b4094d89a3bd67c623ff0, type: 2}
   popupFont: {fileID: 11400000, guid: 9a0dadbafee220a42895b4aca82820bd, type: 2}
+  soulEffect: {fileID: 1982213790227134372, guid: d66ed17bd0986394c991a58dce4de524, type: 3}
   waveText: {fileID: 1178237582}
   currentWave: 0
   enemiesLeftToSpawn: 0
@@ -9862,6 +9863,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1321141384}
   - component: {fileID: 1321141385}
+  - component: {fileID: 1321141386}
   m_Layer: 0
   m_Name: PropScatter
   m_TagString: Untagged
@@ -9948,6 +9950,24 @@ MonoBehaviour:
   obstacleScale: 0.5
   obstacleSpots: []
   obstacleRadii: []
+--- !u!114 &1321141386
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1321141383}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8f2bd7d5ca8695240a3a041342b4b66c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LanternFlicker
+  amount: 0.225
+  speed: 1.5
+  deadChance: 0.25
+  dyingChance: 0.15
+  sputterSpeed: 3
+  sputterAmount: 0.2
 --- !u!1 &1331612989
 GameObject:
   m_ObjectHideFlags: 0
@@ -12986,6 +13006,7 @@ GameObject:
   - component: {fileID: 1802944715}
   - component: {fileID: 1802944714}
   - component: {fileID: 1802944717}
+  - component: {fileID: 1802944718}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -13111,6 +13132,18 @@ MonoBehaviour:
     m_VarianceClampScale: 0.9
     m_ContrastAdaptiveSharpening: 0
   m_Version: 2
+--- !u!114 &1802944718
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1802944713}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 76f5f6ce1b2f4444f944abeff74132f2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CamShake
 --- !u!1 &1809010937
 GameObject:
   m_ObjectHideFlags: 0
@@ -15121,6 +15154,7 @@ MonoBehaviour:
   aus: {fileID: 2054048720}
   ausbg: {fileID: 2054048721}
   musik: {fileID: 8300000, guid: adb2428027cd42b4fa5bdbc42e8034d5, type: 3}
+  cam: {fileID: 0}
 --- !u!82 &2054048720
 AudioSource:
   m_ObjectHideFlags: 0
