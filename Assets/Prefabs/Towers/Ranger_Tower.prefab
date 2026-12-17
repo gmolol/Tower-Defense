@@ -130,11 +130,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UnitStat
   unitName: RANGER
   damage: 6
-  range: 6
+  range: 10
   spa: 0.7
   placement: 0
   type: HYBRID
   cost: 0
+  ac: {fileID: 0}
 --- !u!114 &1784410313721483673
 MonoBehaviour:
   m_ObjectHideFlags: 0

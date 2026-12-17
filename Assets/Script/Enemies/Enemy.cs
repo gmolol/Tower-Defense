@@ -39,7 +39,7 @@ public class Enemy : MonoBehaviour
         health = ed.health * healthMultiplier;
         speed = ed.speed;
         damageToBase = ed.damageToBase;
-        reward = ed.reward;
+        reward = Mathf.Max(1, Mathf.RoundToInt(ed.reward * healthMultiplier));   // changed (Jal): pay grows with ghost health (+10% per wave)
         isFlying = ed.isFlying;                                  // added
         armor = ed.armor;
         shield = ed.shield * healthMultiplier;                   // shield grows with waves too

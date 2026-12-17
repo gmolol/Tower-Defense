@@ -14,6 +14,9 @@ public class UnitData : ScriptableObject
 
     };
 
+    [Header("Rarity")]   // added (Jal)
+    [Range(1, 3)] public int tier = 1;   // 1 = common (early), 2 = middle, 3 = rare (late)
+
 
     [Header("Unit Type")]
     [SerializeField] public unitType type;
