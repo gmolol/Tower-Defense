@@ -140,14 +140,6 @@ public class InputManager : MonoBehaviour
         }
         //print(scroll);
 
-        // added (Jal): when the champion first appears, zoom in so the camera can follow it
-        // (fully zoomed out, the whole map fits on screen and the camera has nowhere to move)
-        if (follow != null && follow != followed)
-        {
-            followed = follow;
-            zoom = Mathf.Min(zoom, followZoom);
-        }
-
         // added (Jal): F switches between following the champion and the free camera
         if (follow != null && Keyboard.current.fKey.wasPressedThisFrame) following = !following;
         bool followChampion = follow != null && following;
@@ -206,6 +198,17 @@ public class InputManager : MonoBehaviour
         tarPos = new Vector3(focus.x, tarPos.y, focus.z) - forward * lookAhead;
 
         if (snap) smoothFocus = focusPos;      // jump there at the start instead of gliding
+
+        // added (Jal): when the champion first appears, zoom in so the camera can follow it
+        // (fully zoomed out, the whole map fits on screen and the camera has nowhere to move)
+        // moved (Gmo): this runs AFTER the start-of-game zoom-out above. The champion and the road
+        // appear on the same frame, so before, the zoom-out could undo this zoom-in depending on
+        // which script Unity happened to run first
+        if (follow != null && follow != followed)
+        {
+            followed = follow;
+            zoom = Mathf.Min(zoom, followZoom);
+        }
 
         // ===================================
         //  PLACING UNIT

@@ -7197,6 +7197,7 @@ GameObject:
   - component: {fileID: 1229062925}
   - component: {fileID: 1229062926}
   - component: {fileID: 1229062927}
+  - component: {fileID: 1229062928}
   m_Layer: 0
   m_Name: WaveSpawner
   m_TagString: Untagged
@@ -7294,6 +7295,27 @@ MonoBehaviour:
   heightAboveRoad: 0.03
   bounceAmount: 0.05
   bounceSpeed: 1
+--- !u!114 &1229062928
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1229062924}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 59db8c067bbb0144a896763ec238e326, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TutorialHints
+  waveSpawner: {fileID: 0}
+  handManager: {fileID: 0}
+  inputManager: {fileID: 0}
+  font: {fileID: 0}
+  fontSize: 34
+  posY: 340
+  boxColor: {r: 0.05, g: 0.03, b: 0.08, a: 0.8}
+  textColor: {r: 1, g: 1, b: 1, a: 1}
+  keyColor: {r: 1, g: 0.8509804, b: 0.34901962, a: 1}
 --- !u!1 &1235308166
 GameObject:
   m_ObjectHideFlags: 0
@@ -15366,6 +15388,9 @@ MonoBehaviour:
   targetYaw: 0
   yawVel: 0
   mapMargin: 2
+  rotateSpeed: 90
+  rotateSmooth: 0.1
+  moveSmooth: 0.25
   handManager: {fileID: 539970775}
   deckManager: {fileID: 0}
   unitObject: {fileID: 11400000, guid: e7045c7bbac9b0248a77b0a67a56077f, type: 2}
