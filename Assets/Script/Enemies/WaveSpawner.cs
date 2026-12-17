@@ -16,8 +16,9 @@ using TMPro;
 // start: waits for the player (Space / Start button) before wave 1
 // new ghosts: the first time a type appears, the info panel explains it
 // wave cleared: a "WAVE N CLEARED" banner shows the bonus coins (Gmo)
-// next-wave preview: during the break, a small line under the wave banner says
-//   "Press SPACE to start" and how many ghosts / which new type are coming (Gmo)
+// next-wave preview: during the break, small text under "Wave N" says what to press
+//   and how many ghosts / which new type are coming next (Gmo)
+// during a wave, the same text shows how many ghosts are left and how much tougher they are (Gmo)
 // new ghost types are guaranteed to spawn at least once in their first wave (Gmo)
 // elite ghosts: a small chance any ghost spawns bigger, tougher, worth more coins, with a gold glow (Gmo)
 //   the first elite of the game shows an "ELITE GHOST!" banner explaining it (Gmo)
@@ -89,6 +90,7 @@ public class WaveSpawner : MonoBehaviour
     List<EnemyData> mustSpawn = new List<EnemyData>();         // new types this wave, sent out first (Gmo)
     TextMeshProUGUI previewText;                               // small text under the banner, made in code (Gmo)
     bool eliteShown = false;                                   // has the "ELITE GHOST!" banner been shown yet (Gmo)
+    int waveTotal = 0;                                         // how many ghosts this wave started with (Gmo)
 
     void Start()
     {
@@ -138,7 +140,10 @@ public class WaveSpawner : MonoBehaviour
                 {
                     bool bossWave = bossData != null && currentWave % bossEvery == 0;
                     string title = bossWave ? $"BOSS WAVE {currentWave} CLEARED!" : $"WAVE {currentWave} CLEARED";
-                    WaveBanner.show(title, $"+{GameManager.Instance.coinsPerWave} coins", popupFont, bossWave);
+                    // same math as GameManager.coinPerWave (Jal's growing wave bonus), so the banner shows the real amount
+                    GameManager gm = GameManager.Instance;
+                    int bonus = gm.coinsPerWave + gm.coinsPerWaveGrowth * (currentWave - 1);
+                    WaveBanner.show(title, $"+{bonus} coins", popupFont, bossWave);
                 }
             }
             onBreak = true;
@@ -162,9 +167,10 @@ public class WaveSpawner : MonoBehaviour
         // only show the start button during a break
         if (startButton != null) startButton.SetActive(onBreak);
 
-        // HUD text during the break (Gmo):
-        //   banner:        "Wave 4"  or  "Wave 4 in 3"   (short, so it fits inside the red banner)
-        //   under banner:  "Press SPACE to start" + "8 ghosts  -  NEW: Axe Ghost"
+        // HUD text (Gmo):
+        //   top line:     "Wave 4"  or  "Wave 4 in 3"
+        //   small lines:  break  -> "Press SPACE to start / skip" + "8 ghosts  -  NEW: Axe Ghost"
+        //                 wave   -> "Ghosts left: 5 / 8" + "Ghost health +30%"
         if (onBreak && waveText != null)
         {
             waveText.text = waitingForPlayer
@@ -173,12 +179,20 @@ public class WaveSpawner : MonoBehaviour
         }
         if (previewText != null)
         {
-            previewText.gameObject.SetActive(onBreak);      // only shown during the break
+            previewText.fontSize = waveText.fontSize * previewSize;   // live, so you can tune it in Play mode
+
             if (onBreak)
             {
-                previewText.fontSize = waveText.fontSize * previewSize;   // live, so you can tune it in Play mode
-                string press = waitingForPlayer ? "Press SPACE to start\n" : "";
-                previewText.text = press + getPreview(currentWave + 1);
+                string press = waitingForPlayer ? "Press SPACE to start" : "Press SPACE to skip";
+                previewText.text = press + "\n" + getPreview(currentWave + 1);
+            }
+            else if (currentWave > 0)
+            {
+                // still to spawn + still walking = ghosts left to deal with
+                int left = enemiesLeftToSpawn + enemiesAlive;
+                int pct = Mathf.RoundToInt((healthMultiplier - 1f) * 100f);
+                string tough = pct > 0 ? $"Ghost health +{pct}%" : "Ghost health: normal";
+                previewText.text = $"Ghosts left: {left} / {waveTotal}\n{tough}";
             }
         }
 
@@ -226,6 +240,7 @@ public class WaveSpawner : MonoBehaviour
             enemiesLeftToSpawn++;
             Debug.Log($"BOSS WAVE {currentWave}: {bossData.enemyName} incoming!");
         }
+        waveTotal = enemiesLeftToSpawn;   // for the "Ghosts left: 5 / 8" line (Gmo)
         Debug.Log($"Wave {currentWave} started: {enemiesLeftToSpawn} enemies, health x{healthMultiplier:F1}, speed x{speedMultiplier:F2}");
         // update the HUD
         if (waveText != null)
@@ -363,7 +378,9 @@ public class WaveSpawner : MonoBehaviour
 
         if (elite)
         {
-            e.reward *= eliteReward;                              // more coins (the gold pop shows it)
+            // more coins (the gold pop shows it). Enemy scales reward by the health multiplier (Jal),
+            // which for elites includes eliteHealth, so redo it with the normal wave multiplier first
+            e.reward = Mathf.Max(1, Mathf.RoundToInt(ed.reward * healthMultiplier)) * eliteReward;
             e.enemyName = "Elite " + e.enemyName;
             enemy.transform.localScale *= eliteSize;              // bigger (before HitFlash remembers its size)
 

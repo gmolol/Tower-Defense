@@ -490,8 +490,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 430}
-  m_SizeDelta: {x: 600, y: 130}
+  m_AnchoredPosition: {x: 0, y: 415}
+  m_SizeDelta: {x: 600, y: 160}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &52092624
 MonoBehaviour:
@@ -3197,6 +3197,14 @@ MonoBehaviour:
   cardPreview: {fileID: 649384377}
   cardbar: {fileID: 47448917}
   costStart: 50
+  rollCostAdd: 10
+  rollCostPercent: 10
+  waveSpawner: {fileID: 0}
+  earlyUntil: 5
+  midUntil: 12
+  earlyOdds: {x: 70, y: 25, z: 5}
+  midOdds: {x: 30, y: 55, z: 15}
+  lateOdds: {x: 15, y: 40, z: 45}
   costbar: {fileID: 1000426349}
 --- !u!1 &559133761
 GameObject:
@@ -3366,6 +3374,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PathGenerator
   map: {fileID: 814786500}
   edgeInset: 5
+  bottomInset: 10
+  topInset: 5
   guideParent: {fileID: 244854057}
   forwardWeight: 3
   minLength: 20
@@ -3829,6 +3839,8 @@ MonoBehaviour:
   built: 0
   hillCenters: []
   hillRadii: []
+  padHeight: 1
+  padWidth: 0.9
 --- !u!1 &634933015
 GameObject:
   m_ObjectHideFlags: 0
@@ -7205,7 +7217,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 3d30cab6a4004654091a07bf0965e76b, type: 2}
   - {fileID: 11400000, guid: 3ac578b6e961a694b965e159f66d053f, type: 2}
   - {fileID: 11400000, guid: 3e8763dd32d07924abd461fdcaf2e911, type: 2}
-  timeBetweenWaves: 3
+  timeBetweenWaves: 5
   timeBetweenSpawns: 0.5
   startEnemies: 5
   extraEnemiesPerWave: 1
@@ -7228,7 +7240,7 @@ MonoBehaviour:
   popupFont: {fileID: 11400000, guid: 9a0dadbafee220a42895b4aca82820bd, type: 2}
   soulEffect: {fileID: 1982213790227134372, guid: d66ed17bd0986394c991a58dce4de524, type: 3}
   waveText: {fileID: 1178237582}
-  previewGap: -6
+  previewGap: 40
   previewSize: 0.8
   currentWave: 0
   enemiesLeftToSpawn: 0
@@ -15699,6 +15711,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GameManager
   startingCoins: 1000
   coinsPerWave: 25
+  coinsPerWaveGrowth: 10
   coinText: {fileID: 1087773287}
   maxBaseHealth: 20
   baseHealthText: {fileID: 1387951766}
