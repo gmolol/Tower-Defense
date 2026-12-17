@@ -22,11 +22,16 @@ public class InputManager : MonoBehaviour
     public Camera cam;
     private float zoom;
     private float velocity = 0.5f;
-    private Vector3 v = Vector3.zero;
     Vector3 tarPos;
     public float pitch, yaw, targetYaw, yawVel;
     bool centeredOnPath = false;    // camera jumps to the path once at the start (added by Gmo)
     public float mapMargin = 2f;    // extra space shown around the map edges (added by Gmo)
+    public float rotateSpeed = 90f;     // Q/E turn speed in degrees per second (added by Gmo)
+    public float rotateSmooth = 0.1f;   // how long the turn takes to catch up (smaller = snappier) (added by Gmo)
+    public float moveSmooth = 0.25f;    // how long panning takes to catch up (added by Gmo)
+    Vector3 focusPos;                   // the spot on the ground in the middle of the screen (added by Gmo)
+    Vector3 smoothFocus;                // where that spot is right now while gliding (added by Gmo)
+    Vector3 focusVel;
 
     [Header("Hand Manager")]
     public HandManager handManager;
@@ -99,6 +104,10 @@ public class InputManager : MonoBehaviour
         pitch = e.x;
         yaw = targetYaw = e.y;
 
+        // the camera orbits around the spot it looks at, not around itself (added by Gmo)
+        focusPos = tarPos + Quaternion.Euler(0f, yaw, 0f) * Vector3.forward * getLookAhead();
+        smoothFocus = focusPos;
+
         unitList = handManager.unitList;
 
 
@@ -147,30 +156,35 @@ public class InputManager : MonoBehaviour
         cam.orthographicSize = Mathf.SmoothDamp(cam.orthographicSize, zoom, ref velocity, 0.25f);
         //move = inp.ReadValue<Vector3>().normalized;
 
+        // changed (Gmo): turn by degrees per SECOND instead of per frame, so it is the same speed on any PC
+        // unscaled time = the camera still turns normally at x2 game speed
+        float dt = Time.unscaledDeltaTime;
         if (Keyboard.current.qKey.isPressed) 
         {
-            targetYaw += 0.2f;
+            targetYaw += rotateSpeed * dt;
         }
         if (Keyboard.current.eKey.isPressed)
         {
-            targetYaw -= 0.2f;
+            targetYaw -= rotateSpeed * dt;
         }
-        yaw = Mathf.SmoothDampAngle(yaw, targetYaw, ref yawVel, 0.25f);
+        yaw = Mathf.SmoothDampAngle(yaw, targetYaw, ref yawVel, rotateSmooth, Mathf.Infinity, dt);
 
         Vector3 raw = inp.ReadValue<Vector3>();
         Vector3 move = Quaternion.Euler(0f, yaw, 0f) * raw;
 
 
-        if (!followChampion) tarPos += move.normalized * speed;   // changed (Jal): WASD pans only in free camera; otherwise it moves the champion
+        if (!followChampion) focusPos += move.normalized * speed;   // changed (Jal): WASD pans only in free camera; otherwise it moves the champion
 
         // ===================================
         //  KEEP THE VIEW ON THE MAP (added by Gmo)
         // ===================================
         // the camera is tilted, so it looks at a spot IN FRONT of itself ("focus").
         // we move/clamp that focus point, then put the camera back behind it.
+        // changed (Gmo): the focus is remembered between frames, so Q/E spins AROUND it
+        // (like walking around a table) instead of the camera turning its head in place
         float lookAhead = getLookAhead();
         Vector3 forward = Quaternion.Euler(0f, yaw, 0f) * Vector3.forward;
-        Vector3 focus = tarPos + forward * lookAhead;
+        Vector3 focus = focusPos;
 
         if (followChampion) focus = follow.position;    // added (Jal): look at the champion
 
@@ -188,9 +202,10 @@ public class InputManager : MonoBehaviour
         }
 
         focus = clampFocusToMap(focus);
+        focusPos = focus;
         tarPos = new Vector3(focus.x, tarPos.y, focus.z) - forward * lookAhead;
 
-        if (snap) cam.transform.position = tarPos;      // jump there at the start instead of gliding
+        if (snap) smoothFocus = focusPos;      // jump there at the start instead of gliding
 
         // ===================================
         //  PLACING UNIT
@@ -295,7 +310,16 @@ public class InputManager : MonoBehaviour
 
     private void LateUpdate()
     {
-        cam.transform.position = Vector3.SmoothDamp(cam.transform.position, tarPos, ref v, 0.25f);
+        // changed (Gmo): glide the FOCUS, then place the camera behind it at the current angle.
+        // before, the camera position glided on its own and lagged behind the turn,
+        // so the middle of the screen slid sideways every time you pressed Q/E
+        float dt = Time.unscaledDeltaTime;
+        smoothFocus = Vector3.SmoothDamp(smoothFocus, focusPos, ref focusVel, moveSmooth, Mathf.Infinity, dt);
+
+        Vector3 forward = Quaternion.Euler(0f, yaw, 0f) * Vector3.forward;
+        Vector3 camPos = smoothFocus - forward * getLookAhead();
+        camPos.y = tarPos.y;
+        cam.transform.position = camPos;
         cam.transform.rotation = Quaternion.Euler(pitch, yaw, 0f);
     }
 
