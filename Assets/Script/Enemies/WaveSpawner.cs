@@ -97,6 +97,7 @@ public class WaveSpawner : MonoBehaviour
         FloatingText.font = popupFont;      // every floating text uses this font
         Enemy.soulEffect = soulEffect;      // every ghost uses this when it's banished
         makePreviewText();                  // (Gmo)
+        
     }
 
     void Update()
@@ -282,6 +283,7 @@ public class WaveSpawner : MonoBehaviour
         obj.transform.SetParent(waveText.transform, false);     // moves with the banner text
         TextMeshProUGUI t = obj.AddComponent<TextMeshProUGUI>();
         t.font = waveText.font;                                  // same font as the banner
+        t.fontStyle = waveText.fontStyle;                        // added (Jal): same style as the banner (e.g. ALL CAPS)
         t.fontSize = waveText.fontSize * previewSize;            // size set in the Inspector
         t.alignment = TextAlignmentOptions.Top;
         t.textWrappingMode = TextWrappingModes.NoWrap;

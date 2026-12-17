@@ -102,17 +102,16 @@ public class TutorialHints : MonoBehaviour
         switch (s)
         {
             case 0:
-                return $"Press <color={k}>F</color> to switch to the free camera and look around\n" +
-                       $"<size=70%><color={k}>WASD</color> move  -  <color={k}>Q / E</color> rotate  -  <color={k}>Scroll</color> zoom</size>";
+                return $"Press <color={k}>F</color> to look around\n" +
+                       $"<size=70%><color={k}>WASD</color> move   <color={k}>Q/E</color> rotate   <color={k}>Scroll</color> zoom</size>";
             case 1:
-                return $"Ghosts rise from the <color={k}>graveyard</color> and follow the arrows to your <color={k}>rift</color>\n" +
-                       $"<size=70%>Click the <color={k}>dice</color> to roll for tower cards</size>";
+                return $"Ghosts threaten to enter the rift!\n" +
+                       $"Click the <color={k}>DICE</color> to roll for a tower...";
             case 2:
-                return $"Pick a card (<color={k}>1 - 5</color> or click it), then click <color={k}>next to the road</color> to place it\n" +
-                       $"<size=70%>Purple circle = good spot  -  Red = can't place there</size>";
+                return $"Click a <color={k}>CARD</color>, and place it to up your defenses!";
             default:
-                return $"Press <color={k}>SPACE</color> to start wave 1\n" +
-                       $"<size=70%>Roll and place more towers anytime with your coins</size>";
+                return $"Press <color={k}>SPACE</color> to start the waves\n" +
+                       $"<color={k}>PROTECT THE RIFT</color>";
         }
     }
 
