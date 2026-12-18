@@ -34,10 +34,14 @@ public class UIManager : MonoBehaviour
         stats.GetChild(1).GetComponent<TMP_Text>().text = $"SPA: {s.spa:0.##}";
         stats.GetChild(2).GetComponent<TMP_Text>().text = $"RNG: {s.range:0.##}";
 
-        upgradeLabel.text = ta.Next == null ? "MAX" : $"{ta.Next.name.ToUpper()}\n${ta.Next.cost}";
+        // cost shows red when you can't afford the upgrade
+        bool canAfford = ta.Next != null && (GameManager.Instance == null || GameManager.Instance.coins >= ta.Next.cost);
+        string cost = ta.Next == null ? "" : (canAfford ? $"${ta.Next.cost}" : $"<color=#FF5046>${ta.Next.cost}</color>");
+        upgradeLabel.text = ta.Next == null ? "MAX" : $"{ta.Next.name.ToUpper()}\n{cost}";
         if (shapeLabel != null) shapeLabel.text = ShapeText(ta);
-        upgradeButton.interactable = ta.Next != null &&
-            (GameManager.Instance == null || GameManager.Instance.coins >= ta.Next.cost);
+        // only greyed out at MAX. If it's too expensive the cost shows red, and clicking
+        // it gives the "Not enough coins!" warning instead of doing nothing
+        upgradeButton.interactable = ta.Next != null;
         targetLabel.text = ta.mode.ToString().ToUpper();
         sellLabel.text = $"SELL +{ta.SellValue}";
     }

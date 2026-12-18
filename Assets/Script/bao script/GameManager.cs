@@ -104,7 +104,7 @@ public class GameManager : MonoBehaviour
     // Spends coins if the player has enough. Returns false if they can't afford it.
     public bool TrySpendCoins(int amount)
     {
-        if (coins < amount) return false;
+        if (coins < amount) { CoinWarning.Show(); return false; }   // "Not enough coins!" feedback
         coins -= amount;
         UpdateHUD();
         return true;

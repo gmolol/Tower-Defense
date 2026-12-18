@@ -519,6 +519,10 @@ public class InputManager : MonoBehaviour
                 handManager.removeInvUnit(index);
                 cardBar.GetChild(lastPress).GetComponent<Hover>().endRoutine();
             }
+            else
+            {
+                UISound.Play(s => s.error);   // added (Gmo): clicked a spot where this tower can't go
+            }
         }
     }
 
@@ -609,8 +613,8 @@ public class InputManager : MonoBehaviour
                 phantom.transform.position = hitPos + yOffset;
                 phantom.transform.GetChild(0).gameObject.SetActive(true);
 
-                // added (Jal): purple = can place here, red = can't (wrong ground, road, or another tower)
-                bool ok = canPlaceHere(unitList[currentUnit].type, hit) && !spotTaken(hit.point);
+                bool ok = canPlaceHere(unitList[currentUnit].type, hit) && !spotTaken(hit.point)
+                && (GameManager.Instance == null || GameManager.Instance.coins >= unitList[currentUnit].cost);   // added (Gmo): red if you can't afford it
                 phantom.transform.GetChild(0).GetComponent<Renderer>().material.color = ok ? rangeOkColor : rangeBadColor;
             }
         }
