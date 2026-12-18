@@ -88,4 +88,4 @@
 | H | Show all controls |
 
 ## Gameplay Video
-[Link]
+[https://drive.google.com/file/d/1GoMm-WPm5AgsCzShhTD28H0DzSPJFRdH/view?usp=sharing]
