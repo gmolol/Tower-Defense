@@ -12,10 +12,15 @@
 
 ## Game Description
 **Title:** RIFT-KEEP
+
 **Perspective:** Top-down
+
 **Art style:** Low poly
+
 **Inspiration:** *Slay the Spire 2* (randomized cards), *Bloons TD* (path preview, wave flow)
+
 **Genre** Rogue-like Tower Defense
+
 **Setting:** A haunted graveyard at night, where ghosts rise from a cemetery and follow the road to a purple rift. The riftkeepers must protect their rift by working together to defeat the ghosts.
 
 **Core loop:**
